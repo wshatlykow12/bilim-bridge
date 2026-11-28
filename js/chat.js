@@ -64,11 +64,11 @@
     if (!list) return;
     var atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
     list.innerHTML = "";
-    var w = el("div", "ch-msg in sys"); w.appendChild(el("p", null, t("ch_welcome"))); list.appendChild(w);
+    var w = el("div", "chx-msg in sys"); w.appendChild(el("p", null, t("ch_welcome"))); list.appendChild(w);
     msgs.forEach(function (m) {
       var mine = m.from === "user";
-      var b = el("div", "ch-msg " + (mine ? "out" : "in") + (m.failed ? " fail" : ""));
-      if (!mine) b.appendChild(el("b", "ch-who", "Bilim Bridge"));
+      var b = el("div", "chx-msg " + (mine ? "out" : "in") + (m.failed ? " fail" : ""));
+      if (!mine) b.appendChild(el("b", "chx-who", "Bilim Bridge"));
       b.appendChild(el("p", null, m.text));
       b.appendChild(el("small", null, m.failed ? "⚠ " + t("ch_failed") : m.pending ? t("ch_sending") : hm(m.t)));
       list.appendChild(b);
@@ -76,11 +76,11 @@
     if (atBottom || msgs.length && msgs[msgs.length - 1].from === "user") list.scrollTop = list.scrollHeight;
   }
   function chatView(w) {
-    var card = el("div", "ch-card");
-    list = el("div", "ch-list"); list.setAttribute("aria-live", "polite"); card.appendChild(list);
-    var f = el("form", "ch-form");
+    var card = el("div", "chx-card");
+    list = el("div", "chx-list"); list.setAttribute("aria-live", "polite"); card.appendChild(list);
+    var f = el("form", "chx-form");
     var ta = el("textarea"); ta.rows = 1; ta.maxLength = 2000; ta.placeholder = t("ch_ph"); ta.setAttribute("aria-label", t("ch_ph"));
-    var sb = el("button", "btn ch-send", "➤"); sb.type = "submit"; sb.setAttribute("aria-label", t("ch_send"));
+    var sb = el("button", "btn chx-send", "➤"); sb.type = "submit"; sb.setAttribute("aria-label", t("ch_send"));
     ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width:861px)").matches) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : sb.click(); } });
     f.onsubmit = function (e) { e.preventDefault(); var v = ta.value; if (!v.trim()) return; ta.value = ""; ta.style.height = "auto"; send(v); ta.focus(); };
@@ -116,7 +116,7 @@
   function render() {
     var page = document.getElementById("chatPage"); if (!page || page.hidden) return;
     stopPoll(); list = null;
-    page.innerHTML = ""; var w = el("div", "wrap acc-wrap ch-wrap"); page.appendChild(w);
+    page.innerHTML = ""; var w = el("div", "wrap acc-wrap chx-wrap"); page.appendChild(w);
     w.appendChild(el("h1", "pg-h1", "💬 " + t("ch_t")));
     w.appendChild(el("p", "sub", t("ch_d")));
     if (!FB) { w.appendChild(el("p", "acc-msg", t("acc_e_net"))); return; }
@@ -164,7 +164,7 @@
     var b = document.getElementById("chUnread");
     if (!on) { if (b) b.hidden = true; return; }
     if (!b) {
-      b = el("a", "ch-unread", t("ch_new")); b.id = "chUnread"; b.href = "#/chat"; document.body.appendChild(b);
+      b = el("a", "chx-unread", t("ch_new")); b.id = "chUnread"; b.href = "#/chat"; document.body.appendChild(b);
     }
     b.textContent = t("ch_new"); b.hidden = false;
     if (!notified) { notified = true; toast(t("ch_new")); }

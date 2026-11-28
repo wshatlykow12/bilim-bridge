@@ -912,24 +912,24 @@ body.gate-on .fab{display:none}
 .btn-imo:hover{background:#1478d4}
 .acc-swap{display:inline-block;margin:-4px 0 10px;font-size:.9rem}
 /* destek sohbeti (#/chat) */
-.ch-wrap{max-width:760px}
-.ch-card{background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);display:flex;flex-direction:column;height:min(70vh,640px);overflow:hidden}
-.ch-list{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f4f8f6}
-.ch-msg{max-width:82%;padding:9px 12px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.ch-msg p{margin:0;white-space:pre-wrap;word-wrap:break-word}
-.ch-msg small{display:block;margin-top:3px;font-size:.74rem;color:#6b7c73}
-.ch-msg.in{align-self:flex-start;border-bottom-left-radius:4px}
-.ch-msg.out{align-self:flex-end;background:#d9f2e4;border-bottom-right-radius:4px}
-.ch-msg.sys{background:#fff7e3}
-.ch-msg.fail{background:#fde8e4}
-.ch-who{display:block;font-size:.78rem;color:#006B45;margin-bottom:2px}
-.ch-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e3ebe6;background:#fff}
-.ch-form textarea{flex:1;resize:none;font:inherit;padding:11px 12px;border:1px solid #cfdcd4;border-radius:14px;min-height:46px;max-height:140px}
-.ch-send{min-width:52px;border-radius:14px;font-size:1.1rem}
-[dir=rtl] .ch-send{transform:scaleX(-1)}
-[dir=rtl] .ch-msg.in{align-self:flex-end;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
-[dir=rtl] .ch-msg.out{align-self:flex-start;border-bottom-right-radius:16px;border-bottom-left-radius:4px}
-.ch-unread{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;background:#e3483a;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:92vw;text-align:center}
+.chx-wrap{max-width:760px}
+.chx-card{background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);display:flex;flex-direction:column;height:min(70vh,640px);overflow:hidden}
+.chx-list{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f4f8f6}
+.chx-msg{max-width:82%;padding:9px 12px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.chx-msg p{margin:0;white-space:pre-wrap;word-wrap:break-word}
+.chx-msg small{display:block;margin-top:3px;font-size:.74rem;color:#6b7c73}
+.chx-msg.in{align-self:flex-start;border-bottom-left-radius:4px}
+.chx-msg.out{align-self:flex-end;background:#d9f2e4;border-bottom-right-radius:4px}
+.chx-msg.sys{background:#fff7e3}
+.chx-msg.fail{background:#fde8e4}
+.chx-who{display:block;font-size:.78rem;color:#006B45;margin-bottom:2px}
+.chx-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e3ebe6;background:#fff}
+.chx-form textarea{flex:1;resize:none;font:inherit;padding:11px 12px;border:1px solid #cfdcd4;border-radius:14px;min-height:46px;max-height:140px}
+.chx-send{min-width:52px;border-radius:14px;font-size:1.1rem}
+[dir=rtl] .chx-send{transform:scaleX(-1)}
+[dir=rtl] .chx-msg.in{align-self:flex-end;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+[dir=rtl] .chx-msg.out{align-self:flex-start;border-bottom-right-radius:16px;border-bottom-left-radius:4px}
+.chx-unread{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;background:#e3483a;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:92vw;text-align:center}
 .acc-help-chat{width:100%;margin-top:8px;justify-content:center}
 /* destek sayfası (#/support) */
 .sp-wrap{max-width:900px}
