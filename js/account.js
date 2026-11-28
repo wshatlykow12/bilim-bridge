@@ -192,6 +192,11 @@
       hb.appendChild(im);
       return hb;
     }
+    // giriş/kayıt yapılamadıysa (internet, kilit, bilinmeyen hata) destek kutusu formun altında açılır
+    function showHelp(f, er) {
+      if (["net", "locked", "gen", "denied", "bad_login"].indexOf(er) < 0 || f.querySelector(".acc-help")) return;
+      f.appendChild(helpBox("", ""));
+    }
     // şifremi unuttum: e-postayla kayıtlıysa sıfırlama bağlantısı; değilse / gelmezse IMO'dan destek
     function forgotStep(f, msg) {
       f.appendChild(el("h3", "acc-step-h", "🔑 " + t("acc_fg_t")));
@@ -237,7 +242,7 @@
           if (byMail) { who = le.value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who)) { msg.say(t("acc_e_bad_email")); le.focus(); return; } }
           else { if (!lp.valid()) { msg.say(t("acc_e_bad_phone")); lp.input.focus(); return; } who = lp.value(); }
           guard(sb, A.signIn(who, pw.input.value)).then(function () { onDone(); }).catch(function (er) {
-            msg.say(errMsg(er));
+            msg.say(errMsg(er)); showHelp(f, er);
             if (er === "use_email") { loginBy = "mail"; setTimeout(draw, 1800); }
           });
         };
@@ -254,6 +259,9 @@
         f.appendChild(field(t("acc_email_opt"), em, t("acc_email_opt_h"))); f.appendChild(field(t("acc_pass"), p1, t("acc_pw_rule"))); f.appendChild(field(t("acc_pass2"), p2));
         f.appendChild(ck);
         var sb2 = submitBtn(t("acc_btn_up")); f.appendChild(sb2); f.appendChild(msg);
+        var hl = el("button", "lnk acc-fglink", "🆘 " + t("acc_help_t")); hl.type = "button";
+        hl.onclick = function () { cur = "fg"; draw(); };
+        f.appendChild(hl);
         f.onsubmit = function (e) {
           e.preventDefault(); if (busy) return;
           var dd = { name: nm.value.trim(), phone: ph.value(), email: em.value.trim(), password: p1.input.value };
@@ -265,7 +273,7 @@
           if (!cb.checked) { msg.say(t("acc_e_consent")); return; }
           guard(sb2, A.signUp(dd))
             .then(function (r) { toast(r && r.verify ? t("acc_verify_sent", { e: r.verify }) : t("acc_welcome")); onDone(); })
-            .catch(function (er) { msg.say(errMsg(er)); if (er === "exists") { cur = "in"; mode = "in"; setTimeout(draw, 1500); } });
+            .catch(function (er) { msg.say(errMsg(er)); showHelp(f, er); if (er === "exists") { cur = "in"; mode = "in"; setTimeout(draw, 1500); } });
         };
       }
       card.appendChild(f);
@@ -304,6 +312,7 @@
     ov.appendChild(bx); document.body.appendChild(ov); document.body.classList.add("gate-on");
     setTimeout(function () { var f = bx.querySelector("input"); if (f && window.matchMedia("(min-width:861px)").matches) f.focus(); }, 50);
     gateOpen = { close: close };
+    document.addEventListener("bb:route", close, { once: true });   // sayfa değişince pencere kapanır
     return false;
   }
   A.gate = gate;
