@@ -377,9 +377,9 @@
     // profil
     var pf = el("section", "acc-sec"); pf.appendChild(el("h2", null, "👤 " + t("acc_profile")));
     var f = el("form", "acc-form acc-grid"), nm = inp("text", "name", 80), em = inp("email", "email", 120), msg = msgBox();
-    nm.value = m.name || ""; em.value = m.email || ""; nm.required = true;
+    nm.value = m.name || ""; em.value = m.email || ""; nm.required = true; em.required = true;
     var ph = inp("tel", null, 30); ph.value = m.phone || ""; ph.disabled = true;
-    f.appendChild(field(t("acc_name"), nm)); f.appendChild(field(t("acc_phone"), ph, t("acc_phone_fixed"))); f.appendChild(field(t("acc_email"), em));
+    f.appendChild(field(t("acc_name"), nm)); f.appendChild(field(t("acc_phone"), ph, t("acc_phone_fixed"))); f.appendChild(field(t("acc_email_req"), em));
     var sb = submitBtn(t("acc_save")); sb.className = "btn btn-sm"; f.appendChild(sb); f.appendChild(msg);
     f.onsubmit = function (e) { e.preventDefault(); if (busy) return; guard(sb, A.profile(nm.value.trim(), em.value.trim())).then(function () { msg.say(t("acc_saved"), true); }).catch(function (er) { msg.say(errMsg(er)); }); };
     pf.appendChild(f);
