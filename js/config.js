@@ -7,7 +7,7 @@ window.BB_CONFIG = {
   // IMO / telefon numaran (uluslararası formatta, + ile)
   imoNumber: "+90 534 748 57 73",
   // IMO profil paylaşım bağlantısı (IMO → Profil → Paylaş). Doluysa "IMO" düğmeleri doğrudan bizim sohbetimizi açar.
-  imoLink: "",
+  imoLink: "https://profile.imo.im/profileshare/shr.AAAAAAAAAAAAAAAAAAAAAFYdSZtJFVlzbvDjSfyH6dWnFsKM9oXXfArX-WkIl57J",
   telegramUser: "",                     // Telegram kullanıcı adı, @ olmadan (boşsa "henüz eklenmedi" görünür)
   email: "wshatlykow12@gmail.com",
   instagram: "",                        // Instagram kullanıcı adı, @ olmadan

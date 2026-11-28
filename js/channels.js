@@ -70,7 +70,7 @@
   function imoSend(text) {
     if (text) copyText(text).then(function (okc) { if (okc) toast(t("imo_msg_ready")); });
     var pl = imoProfile();
-    if (pl) { if (inApp()) location.href = pl; else openWeb(pl); return; }
+    if (pl) { if (inApp()) setTimeout(function () { location.href = pl; }, 250); else openWeb(pl); return; }
     if (text && inApp()) { location.href = "intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=" + encodeURIComponent(text) + ";package=com.imo.android.imoim;end"; return; }
     if (text && navigator.share && isMobile()) { navigator.share({ text: text }).catch(function () {}); return; }
     contactImo(text);
@@ -292,6 +292,15 @@
     if (id === "telegram") {   // Telegram: t.me/kullanıcı?text= ile hazır mesaj; güvenlik için ayrıca panoya kopyalanır
       copyText(msg); var tl = tgLinks(msg); openApp(tl.app, tl.web);
       var pt = el("div"); pt.appendChild(el("p", null, "✓ " + t("px_opened", { app: "Telegram" }))); pt.appendChild(el("p", "px-small", t("px_tg_backup"))); say(status, pt); return;
+    }
+    if (id === "imo" && imoProfile()) {   // profil bağlantısı: IMO doğrudan bizim profilimizle açılır, mesaj panoda hazır
+      imoSend(msg);
+      var pp = el("div"); pp.appendChild(el("p", null, "✓ " + t("px_imo_prof")));
+      var rr = el("div", "nv-act");
+      var c2 = el("button", "btn btn-gold btn-sm", t("px_copy_btn")); c2.type = "button"; c2.onclick = function () { copyText(msg); c2.textContent = "✓ " + t("px_copied"); };
+      var o2 = el("button", "btn btn-sm", "IMO ↗"); o2.type = "button"; o2.onclick = function () { imoSend(""); };
+      rr.appendChild(c2); rr.appendChild(o2); pp.appendChild(rr); say(status, pp);
+      return;
     }
     if (id === "imo") {   // IMO'da numaraya doğrudan sohbet linki yok: numara ekranda gösterilmeden panoya alınır, IMO açılır, mesaj tek tuşla kopyalanır
       var pi = el("div"); pi.appendChild(el("p", null, t("px_imo_open2")));
