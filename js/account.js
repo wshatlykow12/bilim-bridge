@@ -38,7 +38,7 @@
     document.dispatchEvent(new CustomEvent("bb:acc", { detail: { in: !!token } }));
   }
   function errMsg(e) {
-    var k = { bad_login: 1, locked: 1, weak: 1, exists: 1, bad_phone: 1, bad_email: 1, bad_name: 1, bad_old: 1, net: 1, busy: 1, not_found: "acc_link_nf", taken: "acc_link_taken" }[e];
+    var k = { bad_login: 1, locked: 1, weak: 1, exists: 1, bad_phone: 1, bad_email: 1, bad_name: 1, bad_old: 1, net: 1, busy: 1, not_found: "acc_link_nf", taken: "acc_link_taken", bad_code: 1, code_exp: 1, too_many: 1, mail_fail: 1, no_email: 1 }[e];
     return t(typeof k === "string" ? k : k ? "acc_e_" + e : "acc_e_gen");
   }
 
@@ -50,8 +50,15 @@
     signIn: function (ident, pw) {
       return api("stLogin", { ident: ident, password: pw }).then(function (j) { must = !!j.me.must; local(j.token, j.me); afterIn(j.list); return j; });
     },
-    signUp: function (d) {
-      return api("stSignup", d).then(function (j) { must = false; local(j.token, j.me); afterIn(j.list); return j; });
+    // kayıt: 1) bilgiler + e-postaya kod  2) kod ile hesabı aç
+    signUpStart: function (d) { d.lang = document.documentElement.lang || "tr"; return api("stSignupStart", d); },
+    signUpVerify: function (email, code) {
+      return api("stSignupVerify", { email: email, code: code }).then(function (j) { must = false; local(j.token, j.me); afterIn(j.list); return j; });
+    },
+    // şifremi unuttum: 1) hesabın e-postasına kod  2) kod + yeni şifre
+    resetStart: function (ident) { return api("stResetStart", { ident: ident, lang: document.documentElement.lang || "tr" }); },
+    resetVerify: function (ident, code, pw) {
+      return api("stResetVerify", { ident: ident, code: code, password: pw }).then(function (j) { must = false; local(j.token, j.me); afterIn(j.list); return j; });
     },
     signOut: function () { var tk = token; if (tk) api("stLogout", {}).catch(function () {}); local(null); },
     load: function () {
@@ -126,16 +133,76 @@
 
   // giriş / kayıt kartı — hem #/account sayfasında hem "önce kayıt ol" penceresinde kullanılır
   function authCard(onDone, startMode) {
-    var card = el("div", "acc-card"), cur = startMode || mode;
+    var card = el("div", "acc-card"), cur = startMode || mode, pend = null;
+    function codeInput() { var c = inp("text", "one-time-code", 6); c.inputMode = "numeric"; c.pattern = "[0-9]*"; c.className = "acc-code"; c.placeholder = "• • • • • •"; c.required = true; return c; }
+    function resendBtn(fn) {
+      var b = el("button", "lnk", ""), left = 60, tm;
+      function tick() { if (left > 0) { b.disabled = true; b.textContent = t("acc_resend_in", { s: left }); left--; tm = setTimeout(tick, 1000); } else { b.disabled = false; b.textContent = t("acc_resend"); } }
+      b.type = "button"; b.onclick = function () { fn().then(function () { left = 60; tick(); toast(t("acc_code_again")); }, function (er) { toast(errMsg(er)); }); }; tick();
+      return b;
+    }
+    // kayıt 2. adım: e-postaya gelen kod
+    function codeStep(f, msg) {
+      f.appendChild(el("h3", "acc-step-h", "✉️ " + t("acc_code_t")));
+      f.appendChild(el("p", "acc-note", t("acc_code_sent", { e: pend.sent })));
+      var c = codeInput(); f.appendChild(field(t("acc_code"), c));
+      var sb = submitBtn(t("acc_verify")); f.appendChild(sb); f.appendChild(msg);
+      var row = el("div", "nv-act acc-steprow");
+      row.appendChild(resendBtn(function () { return A.signUpStart(pend.data); }));
+      var bk = el("button", "lnk", "← " + t("acc_back")); bk.type = "button"; bk.onclick = function () { cur = "up"; draw(); }; row.appendChild(bk);
+      f.appendChild(row);
+      f.onsubmit = function (e) {
+        e.preventDefault(); if (busy) return;
+        guard(sb, A.signUpVerify(pend.email, c.value.trim())).then(function () { pend = null; toast(t("acc_welcome")); onDone(); }).catch(function (er) { msg.say(errMsg(er)); if (er === "code_exp" || er === "too_many") { c.value = ""; } });
+      };
+      setTimeout(function () { c.focus(); }, 50);
+    }
+    // şifremi unuttum: telefon/e-posta → kod → yeni şifre
+    function forgotStep(f, msg, pre) {
+      f.appendChild(el("h3", "acc-step-h", "🔑 " + t("acc_fg_t")));
+      var stage = el("div", "acc-form"); f.appendChild(stage);
+      var id = inp("text", "username", 120); id.required = true; id.value = pre || ""; id.placeholder = "+993 6X XXXXXX / ad@mail.com";
+      stage.appendChild(el("p", "my-small", t("acc_fg_d")));
+      stage.appendChild(field(t("acc_ident"), id));
+      var sb = submitBtn(t("acc_send_code")); stage.appendChild(sb); f.appendChild(msg);
+      var bk = el("button", "lnk", "← " + t("acc_back")); bk.type = "button"; bk.onclick = function () { cur = "in"; draw(); };
+      var step2 = false, c, n1, n2, ident;
+      f.onsubmit = function (e) {
+        e.preventDefault(); if (busy) return; msg.hidden = true;
+        if (!step2) {
+          ident = id.value.trim();
+          guard(sb, A.resetStart(ident)).then(function (j) {
+            step2 = true; stage.innerHTML = "";
+            stage.appendChild(el("p", "acc-note", t("acc_code_sent", { e: j.sent })));
+            c = codeInput(); n1 = pwInput("new-password"); n2 = pwInput("new-password"); n1.input.required = n2.input.required = true;
+            stage.appendChild(field(t("acc_code"), c)); stage.appendChild(field(t("acc_pw_new"), n1, t("acc_pw_rule"))); stage.appendChild(field(t("acc_pass2"), n2));
+            sb = submitBtn(t("acc_save")); stage.appendChild(sb);
+            stage.appendChild(resendBtn(function () { return A.resetStart(ident); }));
+            setTimeout(function () { c.focus(); }, 50);
+          }).catch(function (er) {
+            msg.say(er === "not_found" ? t("acc_e_nf_acc") : errMsg(er));
+            if (er === "no_email") { var cg = el("a", "btn btn-sm btn-ghost-d", t("acc_contact")); cg.href = "#/contact"; f.appendChild(cg); }
+          });
+        } else {
+          if (n1.input.value !== n2.input.value) { msg.say(t("acc_e_match")); return; }
+          guard(sb, A.resetVerify(ident, c.value.trim(), n1.input.value)).then(function () { toast(t("acc_new_pw_ok")); onDone(); }).catch(function (er) { msg.say(errMsg(er)); });
+        }
+      };
+      f.appendChild(bk);
+    }
     function draw() {
       card.innerHTML = "";
-      var tabs = el("div", "ux-tabs acc-tabs"); tabs.setAttribute("role", "tablist");
-      [["in", "acc_tab_in"], ["up", "acc_tab_up"]].forEach(function (x) {
-        var b = el("button", cur === x[0] ? "on" : null, t(x[1])); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", cur === x[0]);
-        b.onclick = function () { cur = x[0]; mode = cur; draw(); }; tabs.appendChild(b);
-      });
-      card.appendChild(tabs);
+      if (cur === "in" || cur === "up") {
+        var tabs = el("div", "ux-tabs acc-tabs"); tabs.setAttribute("role", "tablist");
+        [["in", "acc_tab_in"], ["up", "acc_tab_up"]].forEach(function (x) {
+          var b = el("button", cur === x[0] ? "on" : null, t(x[1])); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", cur === x[0]);
+          b.onclick = function () { cur = x[0]; mode = cur; draw(); }; tabs.appendChild(b);
+        });
+        card.appendChild(tabs);
+      }
       var f = el("form", "acc-form"), msg = msgBox();
+      if (cur === "code") { codeStep(f, msg); card.appendChild(f); return; }
+      if (cur === "fg") { forgotStep(f, msg, arguments[0] || ""); card.appendChild(f); return; }
       if (cur === "in") {
         var id = inp("text", "username", 120); id.required = true; id.placeholder = "+993 6X XXXXXX / ad@mail.com";
         var pw = pwInput("current-password"); pw.input.required = true;
@@ -145,18 +212,17 @@
           e.preventDefault(); if (busy) return;
           guard(sb, A.signIn(id.value.trim(), pw.input.value)).then(function () { onDone(); }).catch(function (er) { msg.say(errMsg(er)); });
         };
-        var fg = el("details", "acc-forgot"); fg.appendChild(el("summary", null, t("acc_forgot")));
-        fg.appendChild(el("p", null, t("acc_forgot_d")));
-        var cg = el("a", "btn btn-sm btn-ghost-d", t("acc_contact")); cg.href = "#/contact"; fg.appendChild(cg);
+        var fg = el("button", "lnk acc-fglink", t("acc_forgot")); fg.type = "button";
+        fg.onclick = function () { cur = "fg"; draw(id.value.trim()); };
         f.appendChild(fg);
       } else {
         var nm = inp("text", "name", 80); nm.required = true;
         var ph = phoneField();
-        var em = inp("email", "email", 120);
+        var em = inp("email", "email", 120); em.required = true; if (pend) em.value = pend.email;
         var p1 = pwInput("new-password"), p2 = pwInput("new-password"); p1.input.required = p2.input.required = true;
         var ck = el("label", "chk acc-ck"), cb = el("input"); cb.type = "checkbox"; ck.appendChild(cb); ck.appendChild(el("span", null, t("acc_consent")));
         f.appendChild(field(t("acc_name"), nm)); f.appendChild(field(t("acc_phone"), ph, t("acc_phone_h")));
-        f.appendChild(field(t("acc_email"), em)); f.appendChild(field(t("acc_pass"), p1, t("acc_pw_rule"))); f.appendChild(field(t("acc_pass2"), p2));
+        f.appendChild(field(t("acc_email_req"), em, t("acc_email_h"))); f.appendChild(field(t("acc_pass"), p1, t("acc_pw_rule"))); f.appendChild(field(t("acc_pass2"), p2));
         f.appendChild(ck);
         var sb2 = submitBtn(t("acc_btn_up")); f.appendChild(sb2); f.appendChild(msg);
         f.onsubmit = function (e) {
@@ -164,8 +230,10 @@
           if (!ph.valid()) { msg.say(t("acc_e_bad_phone")); ph.input.focus(); return; }
           if (p1.input.value !== p2.input.value) { msg.say(t("acc_e_match")); return; }
           if (!cb.checked) { msg.say(t("acc_e_consent")); return; }
-          guard(sb2, A.signUp({ name: nm.value.trim(), phone: ph.value(), email: em.value.trim(), password: p1.input.value }))
-            .then(function () { toast(t("acc_welcome")); onDone(); }).catch(function (er) { msg.say(errMsg(er)); if (er === "exists") { cur = "in"; mode = "in"; setTimeout(draw, 1500); } });
+          var dd = { name: nm.value.trim(), phone: ph.value(), email: em.value.trim(), password: p1.input.value };
+          guard(sb2, A.signUpStart(dd))
+            .then(function (j) { pend = { email: dd.email, sent: j.sent, data: dd }; cur = "code"; draw(); })
+            .catch(function (er) { msg.say(errMsg(er)); if (er === "exists") { cur = "in"; mode = "in"; setTimeout(draw, 1500); } });
         };
       }
       card.appendChild(f);
@@ -238,7 +306,7 @@
       guard(sb, A.password("", p1.input.value)).then(function () { toast(t("acc_saved")); afterIn(null); }).catch(function (er) { msg.say(errMsg(er)); });
     };
     card.appendChild(f);
-    var out = el("button", "lnk", t("acc_out")); out.type = "button"; out.onclick = function () { A.signOut(); render(); }; card.appendChild(out);
+    var out = el("button", "lnk", t("acc_out")); out.type = "button"; out.onclick = function () { A.signOut(); mode = "in"; render(); }; card.appendChild(out);
     w.appendChild(card);
   }
 
@@ -271,7 +339,7 @@
     var hd = el("div", "acc-hello");
     var av = el("span", "acc-av", (m.name || "?").trim().charAt(0).toUpperCase()); hd.appendChild(av);
     var hx = el("div"); hx.appendChild(el("h1", "pg-h1", t("acc_hi", { n: m.name }))); hx.appendChild(el("p", "sub", t("acc_id", { id: m.id }))); hd.appendChild(hx);
-    var out = el("button", "btn btn-sm btn-ghost-d acc-out", "⎋ " + t("acc_out")); out.type = "button"; out.onclick = function () { A.signOut(); render(); };
+    var out = el("button", "btn btn-sm btn-ghost-d acc-out", "⎋ " + t("acc_out")); out.type = "button"; out.onclick = function () { A.signOut(); mode = "in"; render(); };
     hd.appendChild(out); w.appendChild(hd);
 
     // başvurular

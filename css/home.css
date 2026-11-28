@@ -895,3 +895,9 @@ body.gate-on .fab{display:none}
 .acc-num,[dir=rtl] .acc-num{direction:ltr;flex-direction:row}
 .acc-dial{unicode-bidi:isolate}
 [dir=rtl] .acc-num input{text-align:left}
+.acc-code{font:700 24px/1 var(--fb)!important;letter-spacing:.4em;text-align:center;direction:ltr}
+.acc-step-h{margin:0;font-size:18px;color:var(--g-dk)}
+.acc-steprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-fglink{justify-self:start;color:var(--g);font-weight:600;background:none;border:0;padding:8px 0;cursor:pointer;min-height:40px}
+.acc-form .lnk{background:none;border:0;color:var(--g);font-weight:600;cursor:pointer;padding:8px 0;min-height:40px;text-align:start}
+.acc-form .lnk:disabled{color:#8a948f;cursor:default}

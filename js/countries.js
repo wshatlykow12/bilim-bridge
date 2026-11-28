@@ -6,6 +6,8 @@
   var LIST = RAW.split(" ").map(function (x) { var m = /^([A-Z]{2})(\d+)$/.exec(x); return { iso: m[1], dial: m[2] }; });
   // en çok başvuran ülkeler en üstte
   var TOP = ["TM", "TR", "UZ", "KZ", "KG", "TJ", "RU", "AZ", "AF", "IR"];
+  // Arapça sayfada en üstte Arap ülkeleri
+  var ARAB = ["SA", "AE", "EG", "IQ", "SY", "JO", "KW", "QA", "BH", "OM", "YE", "LB", "PS", "LY", "TN", "DZ", "MA", "SD", "MR", "SO", "DJ", "KM"];
   // site dili → varsayılan ülke
   var BY_LANG = { tk: "TM", tr: "TR", uz: "UZ", kk: "KZ", ky: "KG", tg: "TJ", ru: "RU", en: "TM", ar: "TM" };
   function flag(iso) { return String.fromCodePoint.apply(null, iso.split("").map(function (c) { return 127397 + c.charCodeAt(0); })); }
@@ -30,7 +32,7 @@
     var known = reg && LIST.some(function (c) { return c.iso === reg; });
     if (lang !== "en" && lang !== "ar") return BY_LANG[lang] || "TM";
     // İngilizce/Arapça: tarayıcının bölgesi öğrencilerin geldiği ülkelerden biriyse (veya Arapçada bir Arap ülkesiyse) onu seç
-    if (known && (TOP.indexOf(reg) > -1 || (lang === "ar" && reg !== "US" && reg !== "GB"))) return reg;
+    if (known && (TOP.indexOf(reg) > -1 || (lang === "ar" && ARAB.indexOf(reg) > -1))) return reg;
     return "TM";
   }
   window.BB_COUNTRIES = {
@@ -42,9 +44,10 @@
       sel.innerHTML = "";
       function opt(c) { var o = document.createElement("option"); o.value = c.iso; o.textContent = flag(c.iso) + " " + nm(c.iso) + " (+" + c.dial + ")"; o.setAttribute("data-dial", c.dial); if (c.iso === selected) o.selected = true; return o; }
       var g1 = document.createElement("optgroup"); g1.label = "★";
-      TOP.forEach(function (i) { if (byIso[i]) g1.appendChild(opt(byIso[i])); });
+      var top = lang === "ar" ? ARAB.concat(["AF", "IR", "TM", "TR"]) : TOP;
+      top.forEach(function (i) { if (byIso[i]) g1.appendChild(opt(byIso[i])); });
       var g2 = document.createElement("optgroup"); g2.label = "A–Z";
-      LIST.filter(function (c) { return TOP.indexOf(c.iso) < 0; })
+      LIST.filter(function (c) { return top.indexOf(c.iso) < 0; })
         .map(function (c) { return { c: c, n: nm(c.iso) }; })
         .sort(function (a, b) { return a.n.localeCompare(b.n, lang); })
         .forEach(function (x) { g2.appendChild(opt(x.c)); });
