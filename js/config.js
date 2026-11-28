@@ -1,0 +1,31 @@
+// =====================================================
+//  BILIM BRIDGE — AYARLAR (sadece bu dosyayı düzenle)
+// =====================================================
+window.BB_CONFIG = {
+  brand: "Bilim Bridge",
+
+  // IMO / telefon numaran (uluslararası formatta, + ile)
+  imoNumber: "+90 534 748 57 73",
+  telegramUser: "",                     // Telegram kullanıcı adı, @ olmadan (boşsa "henüz eklenmedi" görünür)
+  email: "wshatlykow12@gmail.com",
+  instagram: "",                        // Instagram kullanıcı adı, @ olmadan
+  whatsappNumber: "+90 534 748 57 73", // WhatsApp numarası
+  tiktok: "",                           // TikTok kullanıcı adı, @ olmadan
+  // Not: Bu bilgiler admin.html → "İletişim ayarları" bölümünden de değiştirilebilir.
+
+  // Google Apps Script "Web App" adresi (KURULUM.md 2. adım).
+  // Boş kalırsa başvurular sadece IMO/Telegram mesajı olarak gönderilir.
+  apiUrl: "https://script.google.com/macros/s/AKfycbyFHEuSzT2vAjqRWu4g9nGiKvftW9iqU-O02roLLN8tmLtWQt9q_nQtW2BhhRq7YN_2/exec",   // Google Sheets: "Bilim Bridge Basvurular"
+
+  // Öğrenci hesabı (Listem'i hesapta saklamak için) — KURULUM.md "Öğrenci hesapları" bölümü.
+  // Boş (null) kalırsa: liste sadece öğrencinin kendi cihazında saklanır (misafir modu).
+  // Doldurmak için Firebase Console → Proje ayarları → Web uygulaması → firebaseConfig değerleri:
+  // firebase: { apiKey: "...", authDomain: "xxx.firebaseapp.com", projectId: "xxx", appId: "..." },
+  firebase: null,
+
+  // Danışman (sen) — sitede "Biz kimiz" bölümünde görünür
+  founderName: "Adın Soyadın",
+  founderPhoto: "assets/founder.jpg",   // kendi fotoğrafını bu adla koy (yoksa logo görünür)
+  responseHours: 24,
+  workHours: "09:00 – 21:00 (Aşgabat)"   // iş saatlerin
+};

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bilim Bridge">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12A564"/>
+      <stop offset="1" stop-color="#04502D"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD866"/>
+      <stop offset="1" stop-color="#E9A920"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- graduation cap -->
+  <g transform="translate(256 128)">
+    <path d="M0 -46 L96 -6 L0 34 L-96 -6 Z" fill="url(#gold)"/>
+    <path d="M-56 12 V44 C-56 62 56 62 56 44 V12 L0 34 Z" fill="#E9A920"/>
+    <path d="M88 -3 V40" stroke="#FFD866" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="88" cy="46" r="9" fill="#FFD866"/>
+  </g>
+  <!-- suspension bridge -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <!-- towers -->
+    <path d="M168 232 V356 M184 232 V356" stroke-width="12"/>
+    <path d="M328 232 V356 M344 232 V356" stroke-width="12"/>
+    <path d="M164 246 H188 M324 246 H348" stroke-width="8"/>
+    <!-- main cable -->
+    <path d="M60 330 Q120 300 176 236 Q256 336 336 236 Q392 300 452 330" stroke-width="9"/>
+    <!-- hangers -->
+    <g stroke-width="5" opacity=".95">
+      <path d="M208 268 V340"/><path d="M232 288 V340"/><path d="M256 296 V340"/><path d="M280 288 V340"/><path d="M304 268 V340"/>
+      <path d="M136 290 V340"/><path d="M104 310 V340"/><path d="M376 290 V340"/><path d="M408 310 V340"/>
+    </g>
+  </g>
+  <!-- deck -->
+  <rect x="48" y="338" width="416" height="20" rx="10" fill="#ffffff"/>
+  <!-- water -->
+  <g fill="none" stroke="#9BE7C0" stroke-width="7" stroke-linecap="round">
+    <path d="M96 392 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+    <path d="M150 420 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0" opacity=".6"/>
+  </g>
+</svg>

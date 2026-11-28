@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bilim Bridge — Yönetim paneli</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/fonts.css?v=2">
+<style>
+:root{--g:#006B45;--g-dk:#00432C;--g-xdk:#00301F;--gl:#E6F2EC;--gold:#D9A928;--ink:#0F2219;--mut:#5A6B62;--alt:#F5F7F5;--line:#E1E8E3}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--alt)}
+h1,h2,h3,b.h{font-family:Montserrat,system-ui,sans-serif}
+header{background:linear-gradient(180deg,var(--g-xdk),var(--g-dk));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0}header h1 i{font-style:normal;color:var(--gold)}
+header .sp{flex:1}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--g);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.gold{background:var(--gold);color:#2B1F00}.btn.ghost{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.red{background:#B3261E}.btn.sm{padding:6px 10px;font-size:13px}
+header .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.lay{display:grid;grid-template-columns:330px 1fr;gap:0;min-height:calc(100vh - 64px)}
+aside{background:#fff;border-inline-end:1px solid var(--line);padding:14px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+aside input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;margin-bottom:8px}
+aside .row{display:flex;gap:6px;margin-bottom:10px}
+.ul{list-style:none;margin:0;padding:0}
+.ul li{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.ul li:hover{background:var(--alt)}.ul li.on{background:var(--gl);font-weight:600}
+.ul li small{color:var(--mut)}.ul li .ed{color:var(--gold);font-weight:700}
+main{padding:20px 26px 80px;max-width:1100px;min-width:0}
+.note{background:#FFFBEF;border:1px solid #F0DFA8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin-bottom:16px}
+fieldset{border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 14px;padding:12px 16px 16px}
+legend{font-weight:700;font-family:Montserrat,sans-serif;padding:0 6px}
+details.fs{border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 14px;padding:0 16px}
+details.fs>summary{font-weight:700;font-family:Montserrat,sans-serif;padding:14px 0;cursor:pointer}
+details.fs[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+details.fs>div{padding-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+input,select,textarea{font:inherit;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;width:100%}
+textarea{min-height:70px;resize:vertical}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:500}
+.chk input{width:auto}
+.chks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.lt{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:start;color:var(--mut);font-weight:600;padding:4px}
+td{padding:3px}td input,td select{padding:6px 8px}
+.src{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.bar{position:fixed;bottom:0;inset-inline-start:330px;inset-inline-end:0;background:#fff;border-top:1px solid var(--line);padding:10px 26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:4}
+.bar .msg{color:var(--g);font-weight:600;font-size:14px}
+.empty{color:var(--mut);padding:40px 0}
+.hint{font-size:12px;color:var(--mut);font-weight:400}
+.gate{position:fixed;inset:0;background:linear-gradient(120deg,#00301F,#00432C);z-index:50;display:grid;place-items:center;padding:16px}
+.gate-box{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--gold)}
+.gate-box h2{margin:0 0 4px;font-size:20px}
+@media (max-width:900px){.lay{grid-template-columns:1fr}aside{position:static;height:auto;max-height:320px}.bar{inset-inline-start:0}.g,.g2,.lt,.src{grid-template-columns:1fr}main{padding:16px 14px 120px}}
+
+.who{font-size:13px;opacity:.9}.who b{color:var(--gold)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:#fff;color:var(--g);border:1.5px solid var(--line);padding:7px 10px;font-size:13px}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.ro input,.ro select,.ro textarea{background:#f4f6f4;pointer-events:none}
+.ptab{overflow-x:auto}.ptab table{min-width:1100px}
+.ptab th.grp{font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px;border-radius:8px 8px 0 0}
+.ptab .g-off{background:#E6F2EC;color:#00432C}.ptab .g-stu{background:#FFF6D6;color:#5a4300}.ptab .g-par{background:#FDE7E7;color:#8a1c1c}
+.ptab td.c-stu input{background:#FFFBEB}.ptab td.c-par input{background:#FFF4F4}
+.lock{display:inline-flex;gap:6px;align-items:center;background:#FDE7E7;color:#8a1c1c;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;margin:4px 0 10px}
+.up{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.up img{height:56px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px}
+.htab{width:100%;font-size:12.5px}.htab td,.htab th{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}.htab td.v{max-width:260px;word-break:break-word;color:#444}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--gl);color:var(--g)}
+.badge.sahip{background:#2B1F00;color:var(--gold)}.badge.yonetici{background:#00432C;color:#fff}.badge.editor{background:#E6F2EC;color:#00432C}.badge.danisman{background:#FFF6D6;color:#5a4300}
+.ul li.del{opacity:.5;text-decoration:line-through}
+.temp{font-family:monospace;font-size:18px;background:#FFF6D6;padding:8px 12px;border-radius:8px;display:inline-block;letter-spacing:.05em}
+.err{color:#B3261E;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bilim <i>Bridge</i> · Yönetim paneli</h1>
+  <span class="sp"></span>
+  <span class="who" id="who"></span>
+  <a class="btn ghost sm" href="index.html#/universities" target="_blank">Siteyi aç ↗</a>
+  <button class="btn ghost sm" id="pwBtn" type="button" hidden>🔑 Şifremi değiştir</button>
+  <button class="btn ghost sm" id="outBtn" type="button" hidden>Çıkış</button>
+</header>
+<div class="lay" id="lay" hidden>
+  <aside>
+    <div class="tabs" id="tabs"></div>
+    <div id="uniSide">
+      <input type="search" id="q" placeholder="Üniversite ara…">
+      <div class="row"><select id="lf"><option value="">Tümü</option><option value="ed">Panelde düzenlenenler</option><option value="price">Fiyatı girilmiş</option><option value="nophoto">Fotoğrafsız</option><option value="nologo">Logosuz</option><option value="del">Silinenler</option></select>
+      <button class="btn sm" id="newBtn" type="button">＋ Yeni</button></div>
+      <ul class="ul" id="list"></ul>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="empty" id="emptyMsg">Soldan bir üniversite seçin.</div>
+    <form id="ed" hidden onsubmit="return false"></form>
+  </main>
+</div>
+<div class="bar" id="bar" hidden>
+  <button class="btn" id="saveBtn" type="button">💾 Kaydet</button>
+  <a class="btn ghost" id="viewBtn" target="_blank">Sitede gör ↗</a>
+  <button class="btn red sm" id="delBtn" type="button" hidden>🗑 Sil</button>
+  <span class="msg" id="msg"></span>
+</div>
+
+<script src="js/config.js?v=48"></script>
+<script src="js/universities-all.js?v=8"></script>
+<script src="js/photos.js?v=8"></script>
+<script src="js/uni-overrides.js?v=10"></script>
+<script src="js/sources.js?v=8"></script>
+<script src="js/logos.js?v=35"></script>
+<script src="js/universities.js?v=49"></script>
+<script src="js/admin.js?v=49"></script>
+</body>
+</html>

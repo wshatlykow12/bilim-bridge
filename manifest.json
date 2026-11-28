@@ -1,0 +1,13 @@
+{
+  "name": "Bilim Bridge",
+  "short_name": "Bilim Bridge",
+  "description": "Ynamly başla, buýsançly tamamla — Türkiýede okamak üçin mugt arza",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#05683A",
+  "icons": [
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
