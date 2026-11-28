@@ -70,7 +70,15 @@
   function imoSend(text) {
     if (text) copyText(text).then(function (okc) { if (okc) toast(t("imo_msg_ready")); });
     var pl = imoProfile();
-    if (pl) { if (inApp()) setTimeout(function () { location.href = pl; }, 250); else openWeb(pl); return; }
+    if (pl) {
+      // Android: bağlantı doğrudan IMO uygulamasında açılır (tarayıcı araya girmez); IMO açamazsa profil sayfası açılır
+      if (isAndroid()) {
+        var it = "intent://" + pl.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=com.imo.android.imoim;S.browser_fallback_url=" + encodeURIComponent(pl) + ";end";
+        setTimeout(function () { location.href = it; }, 250);
+      } else if (inApp()) setTimeout(function () { location.href = pl; }, 250);
+      else openWeb(pl);
+      return;
+    }
     if (text && inApp()) { location.href = "intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=" + encodeURIComponent(text) + ";package=com.imo.android.imoim;end"; return; }
     if (text && navigator.share && isMobile()) { navigator.share({ text: text }).catch(function () {}); return; }
     contactImo(text);
