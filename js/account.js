@@ -184,7 +184,7 @@
       var hb = el("div", "acc-help");
       hb.appendChild(el("h4", null, "🆘 " + t("acc_help_t")));
       hb.appendChild(el("p", "my-small", t("acc_help_d")));
-      var ta = el("textarea", "acc-help-msg"); ta.readOnly = true; ta.rows = 3;
+      var ta = el("textarea", "acc-help-msg"); ta.rows = 3; ta.maxLength = 500;
       ta.value = t("acc_help_msg", { n: name || "…", p: phone || "…" });
       hb.appendChild(ta);
       var im = el("button", "btn btn-imo", "💬 " + t("acc_help_btn")); im.type = "button";
