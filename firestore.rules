@@ -10,6 +10,11 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    // yönetici: e-postası onaylanmış Bilim Bridge hesabı (sohbet.html'den giriş)
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['wshatlykow12@gmail.com'];
+    }
     function str(v, n) { return v is string && v.size() <= n; }
     function optStr(d, k, n) { return !(k in d) || str(d[k], n); }
     function listOk(l) {
@@ -61,6 +66,31 @@ service cloud.firestore {
         && optStr(request.resource.data, 'message', 1000)
         && request.resource.data.size() <= 24;
       allow update, delete: if false;
+    }
+
+    // destek sohbeti: chats/{uid} — öğrenci/misafir yalnızca kendi sohbetini görür; yönetici hepsini görür ve cevaplar
+    match /chats/{cid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == cid);
+      allow create: if signedIn() && request.auth.uid == cid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'kind', 'lang', 'created', 'updated', 'last', 'lastFrom', 'seenUser'])
+        && request.resource.data.uid == cid && request.resource.data.lastFrom == 'user'
+        && str(request.resource.data.name, 80) && str(request.resource.data.phone, 30)
+        && request.resource.data.kind in ['student', 'guest'];
+      allow update: if (signedIn() && request.auth.uid == cid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated', 'last', 'lastFrom', 'seenUser'])
+          && (!('lastFrom' in request.resource.data) || request.resource.data.lastFrom == 'user' || request.resource.data.lastFrom == resource.data.lastFrom)
+          && optStr(request.resource.data, 'last', 140))
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated', 'last', 'lastFrom', 'seenAdmin', 'note']));
+      allow delete: if false;
+
+      match /msgs/{mid} {
+        allow read: if isAdmin() || (signedIn() && request.auth.uid == cid);
+        allow create: if request.resource.data.keys().hasOnly(['from', 'text', 't'])
+          && str(request.resource.data.text, 2000) && request.resource.data.text.size() > 0
+          && ((signedIn() && request.auth.uid == cid && request.resource.data.from == 'user')
+              || (isAdmin() && request.resource.data.from == 'admin'));
+        allow update, delete: if false;
+      }
     }
 
     match /agents/{id} {

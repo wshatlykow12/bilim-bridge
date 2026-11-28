@@ -19,7 +19,7 @@
 <link rel="preload" as="image" type="image/webp" href="assets/hero.webp?v=4" imagesrcset="assets/hero-640.webp?v=4 640w, assets/hero.webp?v=4 1220w" imagesizes="(max-width:700px) 100vw, 60vw">
 <link rel="stylesheet" href="css/fonts.css?v=2">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/home.css?v=47">
+<link rel="stylesheet" href="css/home.css?v=48">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Bilim Bridge","slogan":"Study • Connect • Succeed","description":"Independent advisory service for international students who want to study at universities in Türkiye.","areaServed":"TM","knowsLanguage":["tk","tr","ru","en","uz","ar"]}</script>
 </head>
 <body>
@@ -194,6 +194,8 @@
   <section data-page="compare" class="sec" id="cmpPage"></section>
   <section data-page="my" class="sec" id="myPage"></section>
   <section data-page="account" class="sec" id="accPage" hidden></section>
+  <section data-page="chat" class="sec" id="chatPage" hidden></section>
+  <section data-page="support" class="sec" id="supportPage" hidden></section>
   <div class="cmp-tray" id="cmpTray" hidden>
     <div class="wrap"><div class="cmp-items" id="cmpItems"></div>
       <div class="cmp-act"><button type="button" class="reset" id="cmpClear" data-t="ux_cmp_clear"></button><a class="btn btn-gold btn-sm" href="#/compare" id="cmpGo"></a></div></div>
@@ -383,6 +385,7 @@
     <div class="wrap">
       <h2 data-t="ct_title"></h2>
       <p class="sub" data-t="ct_sub"></p>
+      <div class="ct-chat"><div><b data-t="sp_chat_t"></b><p data-t="sp_chat_d"></p></div><a class="btn" href="#/chat" data-t="sp_chat_btn"></a></div>
       <div class="ch-grid" id="channels"></div>
       <div class="ct-price"><div><b data-t="px_title"></b><p data-t="px_free"></p></div><button type="button" class="btn btn-gold" data-price data-t="px_btn"></button></div>
       <p class="hours">🕘 <span data-t="ct_hours"></span>: <b data-cfg="workHours"></b> · <span data-t="b_resp"></span></p>
@@ -487,7 +490,7 @@
     <nav class="ft-nav" aria-label="Footer">
       <a href="#/" data-t="nav_home"></a><a href="#/universities" data-t="nav_unis"></a><a href="#/programs" data-t="nav_programs"></a><a href="#/scholarships" data-t="nav_scholar"></a>
       <a href="#/guide" data-t="nav_guide"></a><a href="#/life" data-t="nav_life"></a><a href="#/news" data-t="nav_news"></a><a href="#/track" data-t="nav_track"></a>
-      <a href="#/agent" data-t="nav_agent"></a><a href="#/about" data-t="nav_about"></a><a href="#/contact" data-t="nav_contact"></a>
+      <a href="#/agent" data-t="nav_agent"></a><a href="#/about" data-t="nav_about"></a><a href="#/contact" data-t="nav_contact"></a><a href="#/chat" data-t="nav_chat"></a><a href="#/support" data-t="nav_support"></a>
     </nav>
     <form class="nl" id="nlForm">
       <label for="nlEmail" data-t="ft_news_t"></label>
@@ -520,20 +523,21 @@
 <script src="js/testimonials.js"></script>
 <script src="js/i18n.js?v=9"></script>
 <script src="js/i18n-extra.js?v=45"></script>
-<script src="js/i18n-cis.js?v=8"></script>
+<script src="js/i18n-cis.js?v=9"></script>
 <script src="js/costs.js"></script>
 <script src="js/news.js?v=2"></script>
 <script src="js/app.js?v=51"></script>
 <script src="js/extras.js"></script>
-<script src="js/fb.js?v=2"></script>
+<script src="js/fb.js?v=3"></script>
 <script src="js/countries.js?v=2"></script>
-<script src="js/account.js?v=10"></script>
+<script src="js/account.js?v=11"></script>
+<script src="js/chat.js?v=1"></script>
 <script src="js/mylist.js?v=48"></script>
 <script src="js/unipage.js?v=43"></script>
 <script src="js/unidetail.js?v=39"></script>
 <script src="js/mypage.js?v=45"></script>
 <script src="js/home.js?v=11"></script>
 <script src="js/channels.js?v=43"></script>
-<script src="js/router.js?v=42"></script>
+<script src="js/router.js?v=43"></script>
 </body>
 </html>

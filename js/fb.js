@@ -47,7 +47,8 @@
 
   function keep(j) {   // signUp / signIn / refresh yanıtını sakla
     S = { uid: j.localId || j.user_id, id: j.idToken || j.id_token, rt: j.refreshToken || j.refresh_token,
-          exp: Date.now() + (Number(j.expiresIn || j.expires_in || 3600) - 120) * 1000, email: j.email || (S && S.email) || "" };
+          exp: Date.now() + (Number(j.expiresIn || j.expires_in || 3600) - 120) * 1000, email: j.email || (S && S.email) || "",
+          anon: j.email ? false : (j.localId && !j.email ? true : !!(S && S.anon)) };
     sset(S); return S;
   }
   // Firebase e-posta dili (desteklenmeyen dil İngilizceye düşer)
@@ -98,6 +99,12 @@
 
   var FB = {
     uid: function () { return S && S.uid ? S.uid : ""; },
+    isAnon: function () { return !!(S && S.anon); },
+    // hesapsız (misafir) oturum: giriş yapamayan da destek sohbetine yazabilsin
+    anon: function () {
+      if (S && S.uid) return Promise.resolve(S);
+      return post(AUTH + "signUp?key=" + KEY, { returnSecureToken: true }).then(function (j) { j.email = ""; var s = keep(j); s.anon = true; sset(s); return s; });
+    },
     email: function () { return S ? S.email : ""; },
     signUp: function (email, pw) { return post(AUTH + "signUp?key=" + KEY, { email: email, password: pw, returnSecureToken: true }).then(keep); },
     signIn: function (email, pw) { return post(AUTH + "signInWithPassword?key=" + KEY, { email: email, password: pw, returnSecureToken: true }).then(keep); },
@@ -126,6 +133,15 @@
         ? req(DOCS + "/" + coll, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: fields(obj) }) })
         : authed("POST", DOCS + "/" + coll, { fields: fields(obj) });
       return p.then(function (d) { var o = decFields(d.fields); o._id = String(d.name || "").split("/").pop(); return o; });
+    },
+    // alt koleksiyon sorgusu: parent = "chats/UID", coll = "msgs"
+    query: function (parent, coll, opt) {
+      opt = opt || {};
+      var q = { from: [{ collectionId: coll }], limit: opt.limit || 200 };
+      if (opt.orderBy) q.orderBy = [{ field: { fieldPath: opt.orderBy }, direction: opt.desc ? "DESCENDING" : "ASCENDING" }];
+      if (opt.after != null) q.where = { fieldFilter: { field: { fieldPath: opt.orderBy }, op: "GREATER_THAN", value: enc(opt.after instanceof Date ? opt.after : new Date(opt.after)) } };
+      return authed("POST", DOCS + (parent ? "/" + parent : "") + ":runQuery", { structuredQuery: q })
+        .then(function (rows) { return (rows || []).filter(function (r) { return r.document; }).map(function (r) { var o = decFields(r.document.fields); o._id = r.document.name.split("/").pop(); return o; }); });
     },
     mine: function (coll, limit) {   // bu öğrencinin belgeleri (uid alanı eşleşen)
       var uid = FB.uid(); if (!uid) return Promise.reject("st_auth");

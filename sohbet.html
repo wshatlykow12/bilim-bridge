@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#006B45">
+<title>Sohbet — Bilim Bridge yönetim</title>
+<link rel="stylesheet" href="css/fonts.css?v=2">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef3f0;color:#13261c}
+#app{height:100%;display:flex;flex-direction:column}
+.muted{color:#5d6f65}.pad{padding:16px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;min-height:44px;background:#006B45;color:#fff;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn-ghost{background:#e2ece6;color:#0d4a31}
+.btn-sm{padding:8px 12px;min-height:38px;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center}
+input,textarea{font:inherit;width:100%;padding:12px;border:1px solid #c9d8cf;border-radius:12px;background:#fff}
+.card.login{max-width:420px;margin:8vh auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.07)}
+.card.login h1{font-size:1.25rem;margin:0 0 6px}
+.card.login form{display:grid;gap:10px;margin:14px 0 4px}
+.msg{color:#a3361b;min-height:1em;margin:6px 0}
+.setup{margin-top:14px;border-top:1px solid #e3ebe6;padding-top:10px}
+.setup summary{cursor:pointer;color:#0d4a31;font-weight:600}
+.top{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#006B45;color:#fff}
+.top b{white-space:nowrap}.top input{padding:8px 12px;border:0}
+.body{flex:1;display:flex;min-height:0}
+.list{width:340px;max-width:100%;overflow:auto;background:#fff;border-right:1px solid #dde7e1}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;background:#fff;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.row.on{background:#e6f3ec}.row:hover{background:#f3f8f5}
+.row .rh{display:flex;justify-content:space-between;gap:8px}.row small{color:#6b7c73;white-space:nowrap}
+.row .ph{display:block;color:#5d6f65;font-size:.82rem}
+.row .last{display:block;color:#33463b;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.unread b::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e3483a;margin-left:6px;vertical-align:middle}
+.row.unread .last{font-weight:700;color:#13261c}
+.conv{flex:1;display:flex;flex-direction:column;min-width:0}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #dde7e1}
+.ch div{flex:1;min-width:0}.ch b{display:block}.ch small{color:#5d6f65}
+.back{display:none;border:0;background:none;font-size:1.4rem;cursor:pointer;padding:4px 8px}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.m p{margin:0;white-space:pre-wrap;word-wrap:break-word}.m small{display:block;margin-top:3px;color:#6b7c73;font-size:.75rem}
+.m.out{align-self:flex-end;background:#d9f2e4}.m.in{align-self:flex-start}
+.reply{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #dde7e1}
+.reply textarea{resize:none}
+@media (max-width:760px){
+  .list{width:100%;border:0}.conv{display:none}
+  body.conv-open .list{display:none}body.conv-open .conv{display:flex}
+  .back{display:block}.top input{min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="js/config.js?v=52"></script>
+<script src="js/fb.js?v=3"></script>
+<script src="js/chat-admin.js?v=1"></script>
+</body>
+</html>

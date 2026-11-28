@@ -17,7 +17,7 @@
 
   // Sunucu: Firebase (js/fb.js). Telefon numarası giriş adıdır: +993 65 123456 → 99365123456@tel.bilimbridge.app
   var FB = window.BB_FB;
-  var token = FB ? FB.uid() : "", me = null, apps = null, must = false;
+  var token = FB && !FB.isAnon() ? FB.uid() : "", me = null, apps = null, must = false;   // misafir (sohbet) oturumu hesap sayılmaz
   try { me = JSON.parse(sget(ME) || "null"); } catch (e) { me = null; }
   if (!token) me = null;
   function digitsOf(p) { return String(p || "").replace(/\D/g, "").replace(/^00/, ""); }
@@ -190,6 +190,8 @@
       var im = el("button", "btn btn-imo", "💬 " + t("acc_help_btn")); im.type = "button";
       im.onclick = function () { if (window.BB_imoSend) window.BB_imoSend(ta.value); else if (window.BB_contactImo) window.BB_contactImo(ta.value); };
       hb.appendChild(im);
+      var ch = el("a", "btn btn-ghost-d acc-help-chat", "💬 " + t("sp_chat_btn")); ch.href = "#/chat";
+      hb.appendChild(ch);
       return hb;
     }
     // giriş/kayıt yapılamadıysa (internet, kilit, bilinmeyen hata) destek kutusu formun altında açılır

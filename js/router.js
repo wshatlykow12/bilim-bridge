@@ -7,8 +7,8 @@
   var lang = function () { return document.documentElement.lang || "tk"; };
 
   // ---------------- ROUTER ----------------
-  var PAGES = ["home", "universities", "programs", "scholarships", "guide", "life", "about", "matcher", "apply", "track", "agent", "contact", "news", "uni", "compare", "my", "account"];
-  var ALIAS = { login: "account", giris: "account", how: "guide", docs: "guide", faq: "guide", cost: "life", services: "life" };
+  var PAGES = ["home", "universities", "programs", "scholarships", "guide", "life", "about", "matcher", "apply", "track", "agent", "contact", "news", "uni", "compare", "my", "account", "chat", "support"];
+  var ALIAS = { login: "account", giris: "account", destek: "support", help: "support", komek: "support", sohbet: "chat", hat: "chat", soz: "chat", how: "guide", docs: "guide", faq: "guide", cost: "life", services: "life" };
   function parse() {
     var h = (location.hash || "").replace(/^#\/?/, "").split(/[?#]/)[0];
     var parts = h.split("/");
