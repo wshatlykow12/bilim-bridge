@@ -1,0 +1,73 @@
+rules_version = '2';
+// Bilim Bridge — Firestore güvenlik kuralları
+// • Öğrenci yalnızca KENDİ hesabını (students/{uid}) okuyup yazabilir.
+// • Başvuru: giriş yapmış öğrenci kendi adına yeni başvuru ekleyebilir ve yalnızca kendi başvurularını okuyabilir;
+//   durum/not gibi alanları yalnızca yönetim (sunucu tarafı, Google hesabıyla) değiştirir.
+// • Temsilci formu ve bülten: herkes yeni kayıt ekleyebilir, kimse okuyamaz.
+// • Fiyatlar ve anlaşmalar Firestore'da TUTULMAZ.
+// • Bunların dışındaki her şey kapalı.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function str(v, n) { return v is string && v.size() <= n; }
+    function optStr(d, k, n) { return !(k in d) || str(d[k], n); }
+    function listOk(l) {
+      return l is map && l.keys().hasOnly(['fav', 'later', 'cmp'])
+        && (!('fav' in l) || (l.fav is list && l.fav.size() <= 200))
+        && (!('later' in l) || (l.later is list && l.later.size() <= 200))
+        && (!('cmp' in l) || (l.cmp is list && l.cmp.size() <= 3));
+    }
+
+    match /students/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'email', 'lang', 'created', 'updated', 'list'])
+        && request.resource.data.uid == uid
+        && str(request.resource.data.name, 80) && request.resource.data.name.size() >= 2
+        && str(request.resource.data.phone, 30)
+        && optStr(request.resource.data, 'email', 120)
+        && optStr(request.resource.data, 'lang', 5)
+        && (!('list' in request.resource.data) || listOk(request.resource.data.list));
+      // telefon ve uid değiştirilemez (telefon = giriş adı)
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'lang', 'updated', 'list'])
+        && str(request.resource.data.name, 80) && request.resource.data.name.size() >= 2
+        && optStr(request.resource.data, 'email', 120)
+        && (!('list' in request.resource.data) || listOk(request.resource.data.list));
+      allow delete: if false;
+    }
+
+    match /applications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.synced == false
+        && request.resource.data.keys().hasOnly(['uid', 'status', 'synced', 'created', 'id', 'name', 'birthYear', 'phone', 'email', 'city',
+             'gradYear', 'gpa', 'level', 'uni1', 'uni2', 'uni1Name', 'uni2Name', 'program', 'prevApplied', 'message', 'lang', 'ref'])
+        && str(request.resource.data.name, 200) && str(request.resource.data.phone, 200)
+        && optStr(request.resource.data, 'message', 1000)
+        && request.resource.data.size() <= 24;
+      allow update, delete: if false;
+    }
+
+    match /agents/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'city', 'phone', 'lang', 'created', 'synced'])
+        && str(request.resource.data.name, 200) && str(request.resource.data.phone, 200)
+        && optStr(request.resource.data, 'city', 200) && request.resource.data.synced == false;
+      allow read, update, delete: if false;
+    }
+
+    match /subs/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'lang', 'created', 'synced'])
+        && str(request.resource.data.email, 200) && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.synced == false;
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

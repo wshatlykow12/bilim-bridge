@@ -1,0 +1,24 @@
+# Her güncellemede siteyi Firebase'e (bilim-bridge.firebaseapp.com) yayınlar.
+# Anahtar saklanmaz: Google Workload Identity ile yalnızca bu depo yetkilidir (setup/firebase-github.sh).
+name: Firebase yayın
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  id-token: write
+concurrency: firebase-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/388845944912/locations/global/workloadIdentityPools/github/providers/github
+          service_account: gh-deploy@bilim-bridge.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx -y firebase-tools@14 deploy --only hosting,firestore:rules --project bilim-bridge --non-interactive

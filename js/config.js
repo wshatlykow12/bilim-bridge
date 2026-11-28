@@ -20,7 +20,9 @@ window.BB_CONFIG = {
   // Öğrenci hesabı (Listem'i hesapta saklamak için) — KURULUM.md "Öğrenci hesapları" bölümü.
   // Boş (null) kalırsa: liste sadece öğrencinin kendi cihazında saklanır (misafir modu).
   // Doldurmak için Firebase Console → Proje ayarları → Web uygulaması → firebaseConfig değerleri:
-  // firebase: { apiKey: "...", authDomain: "xxx.firebaseapp.com", projectId: "xxx", appId: "..." },
+  // Öğrenci hesapları ve başvurular: Firebase (Türkmenistan'dan VPN'siz açılıyor; script.google.com engelli).
+  // Bu değerler gizli değildir (her web uygulamasında açıkça bulunur); erişimi firestore.rules sınırlar.
+  fb: { apiKey: "AIzaSyDlvif2oeaAo2zh9MvdkR6KLRsfB9Jt8bk", projectId: "bilim-bridge" },
   firebase: null,
 
   // Danışman (sen) — sitede "Biz kimiz" bölümünde görünür

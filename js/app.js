@@ -87,7 +87,22 @@
     return "BB-" + s;
   }
   function uniName(id) { var u = U.filter(function (x) { return x.id === id; })[0]; return u ? u.name : (id || "-"); }
+  // Başvuru / temsilci / bülten: önce Firebase (Türkmenistan'dan VPN'siz açılıyor), olmazsa Apps Script
+  var FB_COLL = { apply: "applications", agent: "agents", newsletter: "subs" };
+  function fbSave(payload) {
+    var FB = window.BB_FB, coll = FB_COLL[payload.action];
+    if (!FB || !coll) return Promise.reject("no-fb");
+    var o = {}; Object.keys(payload).forEach(function (k) { if (k !== "action" && k !== "stToken" && payload[k] != null) o[k] = String(payload[k]).slice(0, k === "message" ? 1000 : 200); });
+    o.created = new Date(); o.synced = false;
+    if (coll === "applications") { o.uid = FB.uid(); o.status = "new"; }
+    return FB.add(coll, o, coll !== "applications").then(function () { return { ok: true, id: payload.id }; });
+  }
+  window.BB_send = function (payload) { return api(payload); };
   function api(payload) {
+    if (FB_COLL[payload.action] && window.BB_FB) return fbSave(payload).catch(function () { return gas(payload); });
+    return gas(payload);
+  }
+  function gas(payload) {
     if (!C.apiUrl) return Promise.reject(new Error("no-api"));
     // text/plain avoids CORS preflight with Google Apps Script
     return fetch(C.apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
@@ -126,7 +141,7 @@
       new FormData(f).forEach(function (v, k) { if (k !== "website" && k !== "consent") d[k] = String(v).trim(); });
       d.uni1Name = uniName(d.uni1); d.uni2Name = d.uni2 ? uniName(d.uni2) : "";
       d.lang = lang; d.ref = ref; d.id = newId(); d.action = "apply";
-      if (window.BB_ACC && window.BB_ACC.me()) d.stToken = window.BB_ACC.token();   // başvuru öğrencinin hesabına bağlanır
+      if (window.BB_ACC && window.BB_ACC.me() && !window.BB_FB) d.stToken = window.BB_ACC.token();   // başvuru öğrencinin hesabına bağlanır
       var btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = t("sending");
 
       function linkMy(appId) {   // başvuru "Listem → Başvurularım"a bağlanır; durum bundan sonra sistemden gelir
@@ -136,7 +151,7 @@
         linkMy(j.id || d.id);
         f.hidden = true;
         $("#okText").textContent = t("ok_text", { id: j.id || d.id });
-        var oa = $("#okAcc"); if (oa) oa.hidden = !d.stToken;
+        var oa = $("#okAcc"); if (oa) oa.hidden = !(d.stToken || (window.BB_FB && window.BB_FB.uid()));
         $("#applyOk").hidden = false;
         $("#applyOk").scrollIntoView({ behavior: "smooth", block: "center" });
       }).catch(function () {

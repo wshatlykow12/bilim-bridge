@@ -182,6 +182,7 @@
     var em = $("#nlEmail").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $("#nlEmail").focus(); return; }
     var done = function () { $("#nlOk").hidden = false; $("#nlEmail").value = ""; };
+    if (window.BB_send) { window.BB_send({ action: "newsletter", email: em, lang: lang() }).then(done, done); return; }
     if (!C.apiUrl) { done(); return; }
     fetch(C.apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "newsletter", email: em, lang: lang() }) })
       .then(done, done);
