@@ -102,53 +102,128 @@
   function submitBtn(txt) { var b = el("button", "btn", txt); b.type = "submit"; return b; }
   function guard(b, p) { b.disabled = true; busy = true; return p.then(function (x) { b.disabled = false; busy = false; return x; }, function (e) { b.disabled = false; busy = false; throw e; }); }
 
+  // telefon alanı: ülke seçimi (kodu hazır) + numara
+  function phoneField() {
+    var CC = window.BB_COUNTRIES, lang = document.documentElement.lang || "tk";
+    var w = el("div", "acc-phone"), sel = el("select"), num = inp("tel", "tel-national", 20);
+    sel.setAttribute("aria-label", t("acc_country")); num.inputMode = "tel"; num.required = true;
+    var code = el("span", "acc-dial");
+    function upd() { var d = CC ? CC.dialOf(sel.value) : ""; code.textContent = d ? "+" + d : ""; num.placeholder = sel.value === "TM" ? "6X XXXXXX" : t("acc_number"); }
+    if (CC) { CC.fill(sel, lang, CC.defaultIso(lang)); sel.onchange = function () { upd(); num.focus(); }; }
+    w.appendChild(sel); var r = el("div", "acc-num"); r.appendChild(code); r.appendChild(num); w.appendChild(r); upd();
+    // numarayı +kod ile yapıştırırsa ülkeyi kendisi seç
+    num.addEventListener("input", function () {
+      var v = num.value.trim(); if (!CC || v.charAt(0) !== "+") return;
+      var dg = v.replace(/\D/g, ""), best = null;
+      CC.list.forEach(function (c) { if (dg.indexOf(c.dial) === 0 && (!best || c.dial.length > best.dial.length)) best = c; });
+      if (best) { if (CC.dialOf(sel.value) !== best.dial) sel.value = best.iso; num.value = dg.slice(best.dial.length); upd(); }
+    });
+    w.value = function () { var d = CC ? CC.dialOf(sel.value) : ""; var n = num.value.replace(/\D/g, "").replace(/^0+/, ""); return n ? (d ? "+" + d + " " : "") + n : ""; };
+    w.valid = function () { var n = num.value.replace(/\D/g, "").replace(/^0+/, ""); return n.length >= 6 && n.length <= 12; };
+    w.input = num;
+    return w;
+  }
+
+  // giriş / kayıt kartı — hem #/account sayfasında hem "önce kayıt ol" penceresinde kullanılır
+  function authCard(onDone, startMode) {
+    var card = el("div", "acc-card"), cur = startMode || mode;
+    function draw() {
+      card.innerHTML = "";
+      var tabs = el("div", "ux-tabs acc-tabs"); tabs.setAttribute("role", "tablist");
+      [["in", "acc_tab_in"], ["up", "acc_tab_up"]].forEach(function (x) {
+        var b = el("button", cur === x[0] ? "on" : null, t(x[1])); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", cur === x[0]);
+        b.onclick = function () { cur = x[0]; mode = cur; draw(); }; tabs.appendChild(b);
+      });
+      card.appendChild(tabs);
+      var f = el("form", "acc-form"), msg = msgBox();
+      if (cur === "in") {
+        var id = inp("text", "username", 120); id.required = true; id.placeholder = "+993 6X XXXXXX / ad@mail.com";
+        var pw = pwInput("current-password"); pw.input.required = true;
+        f.appendChild(field(t("acc_ident"), id)); f.appendChild(field(t("acc_pass"), pw));
+        var sb = submitBtn(t("acc_btn_in")); f.appendChild(sb); f.appendChild(msg);
+        f.onsubmit = function (e) {
+          e.preventDefault(); if (busy) return;
+          guard(sb, A.signIn(id.value.trim(), pw.input.value)).then(function () { onDone(); }).catch(function (er) { msg.say(errMsg(er)); });
+        };
+        var fg = el("details", "acc-forgot"); fg.appendChild(el("summary", null, t("acc_forgot")));
+        fg.appendChild(el("p", null, t("acc_forgot_d")));
+        var cg = el("a", "btn btn-sm btn-ghost-d", t("acc_contact")); cg.href = "#/contact"; fg.appendChild(cg);
+        f.appendChild(fg);
+      } else {
+        var nm = inp("text", "name", 80); nm.required = true;
+        var ph = phoneField();
+        var em = inp("email", "email", 120);
+        var p1 = pwInput("new-password"), p2 = pwInput("new-password"); p1.input.required = p2.input.required = true;
+        var ck = el("label", "chk acc-ck"), cb = el("input"); cb.type = "checkbox"; ck.appendChild(cb); ck.appendChild(el("span", null, t("acc_consent")));
+        f.appendChild(field(t("acc_name"), nm)); f.appendChild(field(t("acc_phone"), ph, t("acc_phone_h")));
+        f.appendChild(field(t("acc_email"), em)); f.appendChild(field(t("acc_pass"), p1, t("acc_pw_rule"))); f.appendChild(field(t("acc_pass2"), p2));
+        f.appendChild(ck);
+        var sb2 = submitBtn(t("acc_btn_up")); f.appendChild(sb2); f.appendChild(msg);
+        f.onsubmit = function (e) {
+          e.preventDefault(); if (busy) return;
+          if (!ph.valid()) { msg.say(t("acc_e_bad_phone")); ph.input.focus(); return; }
+          if (p1.input.value !== p2.input.value) { msg.say(t("acc_e_match")); return; }
+          if (!cb.checked) { msg.say(t("acc_e_consent")); return; }
+          guard(sb2, A.signUp({ name: nm.value.trim(), phone: ph.value(), email: em.value.trim(), password: p1.input.value }))
+            .then(function () { toast(t("acc_welcome")); onDone(); }).catch(function (er) { msg.say(errMsg(er)); if (er === "exists") { cur = "in"; mode = "in"; setTimeout(draw, 1500); } });
+        };
+      }
+      card.appendChild(f);
+    }
+    draw();
+    return card;
+  }
+
   function loginView(w) {
     w.appendChild(el("h1", "pg-h1", t("acc_title_out")));
     w.appendChild(el("p", "sub", t("acc_sub_out")));
-    var card = el("div", "acc-card");
-    var tabs = el("div", "ux-tabs acc-tabs"); tabs.setAttribute("role", "tablist");
-    [["in", "acc_tab_in"], ["up", "acc_tab_up"]].forEach(function (x) {
-      var b = el("button", mode === x[0] ? "on" : null, t(x[1])); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", mode === x[0]);
-      b.onclick = function () { mode = x[0]; render(); }; tabs.appendChild(b);
-    });
-    card.appendChild(tabs);
-    var f = el("form", "acc-form"), msg = msgBox();
-    if (mode === "in") {
-      var id = inp("text", "username", 120); id.required = true; id.placeholder = "+993 6X XXXXXX / ad@mail.com";
-      var pw = pwInput("current-password"); pw.input.required = true;
-      f.appendChild(field(t("acc_ident"), id)); f.appendChild(field(t("acc_pass"), pw));
-      var sb = submitBtn(t("acc_btn_in")); f.appendChild(sb); f.appendChild(msg);
-      f.onsubmit = function (e) {
-        e.preventDefault(); if (busy) return;
-        guard(sb, A.signIn(id.value.trim(), pw.input.value)).then(function () { render(); }).catch(function (er) { msg.say(errMsg(er)); });
-      };
-      var fg = el("details", "acc-forgot"); fg.appendChild(el("summary", null, t("acc_forgot")));
-      fg.appendChild(el("p", null, t("acc_forgot_d")));
-      var cg = el("a", "btn btn-sm btn-ghost-d", t("acc_contact")); cg.href = "#/contact"; fg.appendChild(cg);
-      f.appendChild(fg);
-    } else {
-      var nm = inp("text", "name", 80); nm.required = true;
-      var ph = inp("tel", "tel", 30); ph.required = true; ph.placeholder = "+993 6X XXXXXX"; ph.inputMode = "tel";
-      var em = inp("email", "email", 120);
-      var p1 = pwInput("new-password"), p2 = pwInput("new-password"); p1.input.required = p2.input.required = true;
-      var ck = el("label", "chk acc-ck"), cb = el("input"); cb.type = "checkbox"; ck.appendChild(cb); ck.appendChild(el("span", null, t("acc_consent")));
-      f.appendChild(field(t("acc_name"), nm)); f.appendChild(field(t("acc_phone"), ph, t("acc_phone_h")));
-      f.appendChild(field(t("acc_email"), em)); f.appendChild(field(t("acc_pass"), p1, t("acc_pw_rule"))); f.appendChild(field(t("acc_pass2"), p2));
-      f.appendChild(ck);
-      var sb2 = submitBtn(t("acc_btn_up")); f.appendChild(sb2); f.appendChild(msg);
-      f.onsubmit = function (e) {
-        e.preventDefault(); if (busy) return;
-        if (p1.input.value !== p2.input.value) { msg.say(t("acc_e_match")); return; }
-        if (!cb.checked) { msg.say(t("acc_e_consent")); return; }
-        guard(sb2, A.signUp({ name: nm.value.trim(), phone: ph.value.trim(), email: em.value.trim(), password: p1.input.value }))
-          .then(function () { toast(t("acc_welcome")); render(); }).catch(function (er) { msg.say(errMsg(er)); if (er === "exists") { mode = "in"; } });
-      };
-    }
-    card.appendChild(f);
-    w.appendChild(card);
+    w.appendChild(authCard(function () { render(); }));
     w.appendChild(el("p", "my-small acc-priv", t("acc_priv")));
     w.appendChild(el("p", "my-small", t("acc_guest")));
   }
+
+  // ---------------- "önce kayıt ol" penceresi ----------------
+  // Üniversitelere bakmak serbest; mesaj göndermek, kaydetmek/hatırlatmak ve başvuru için hesap istenir.
+  var gateOpen = null;
+  function gate(kind, then) {
+    if (!A.on() || (A.me() && !must)) { then && then(); return true; }
+    if (gateOpen) gateOpen.close();
+    var ov = el("div", "gate-ov"), bx = el("div", "gate-box"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    var x = el("button", "px-x", "×"); x.type = "button"; x.setAttribute("aria-label", t("px_close"));
+    function close() { ov.remove(); document.body.classList.remove("gate-on"); document.removeEventListener("keydown", esc); gateOpen = null; }
+    function esc(e) { if (e.key === "Escape") close(); }
+    x.onclick = close; ov.addEventListener("click", function (e) { if (e.target === ov) close(); }); document.addEventListener("keydown", esc);
+    bx.appendChild(x);
+    var ic = { msg: "💬", save: "🔖", apply: "📝" }[kind] || "👤";
+    bx.appendChild(el("div", "gate-ic", ic));
+    bx.appendChild(el("h2", null, t("gate_" + kind + "_t")));
+    bx.appendChild(el("p", "gate-d", t("gate_" + kind + "_d")));
+    if (must) { bx.appendChild(el("p", "acc-note", "🔑 " + t("acc_must"))); var go = el("a", "btn", t("acc_pw_t")); go.href = "#/account"; go.onclick = close; bx.appendChild(go); }
+    else bx.appendChild(authCard(function () { close(); if (then) setTimeout(then, 60); }, "up"));
+    bx.appendChild(el("p", "my-small gate-free", "🔓 " + t("gate_free")));
+    ov.appendChild(bx); document.body.appendChild(ov); document.body.classList.add("gate-on");
+    setTimeout(function () { var f = bx.querySelector("input"); if (f && window.matchMedia("(min-width:861px)").matches) f.focus(); }, 50);
+    gateOpen = { close: close };
+    return false;
+  }
+  A.gate = gate;
+  window.BB_gate = gate;
+  // mesaj kanalları ve kaydet düğmeleri: giriş yapılmamışsa önce kayıt penceresi
+  var MSG_SEL = "[data-price],[data-imo],.ch-card,.ch-ico,.ch-mini,#contacts a,#ftSoc a,#ftSoc button";
+  var SAVE_SEL = ".ux-fav:not(.on),.ux-later:not(.on),.my-dbtns button:not(.on)";
+  document.addEventListener("click", function (e) {
+    if (!A.on() || (A.me() && !must) || !e.target.closest) return;
+    var tg = e.target.closest(MSG_SEL + "," + SAVE_SEL);
+    if (!tg || tg.closest(".gate-ov") || tg.disabled) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var card = tg.closest(".ux-card"), top = card && card.querySelector(".ux-top"), uid = top ? (top.getAttribute("href") || "").replace("#/uni/", "") : "";
+    var list = tg.classList.contains("ux-fav") ? "fav" : tg.classList.contains("ux-later") ? "later" : "";
+    gate(tg.matches(SAVE_SEL) ? "save" : "msg", function () {
+      // kart giriş sonrası yeniden çizilmiş olabilir: kaydı doğrudan yap
+      if (list && uid && window.BB_MY) { window.BB_MY.toggle(list, uid, true); toast(t(list === "fav" ? "my_fav_on" : "my_later_ok")); return; }
+      if (tg.isConnected) tg.click();
+    });
+  }, true);
 
   function mustView(w) {
     w.appendChild(el("h1", "pg-h1", t("acc_pw_t")));

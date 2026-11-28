@@ -117,6 +117,10 @@
         if (empty) bad = true;
       });
       if (bad) { toast(t("err_req")); var first = $(".bad", f); if (first) first.focus(); return; }
+      if (window.BB_ACC && window.BB_ACC.on() && !window.BB_ACC.me()) {   // başvuru için hesap gerekir
+        window.BB_gate("apply", function () { var m = window.BB_ACC.me(); if (m && !f.email.value && m.email) f.email.value = m.email; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); });
+        return;
+      }
 
       var d = {};
       new FormData(f).forEach(function (v, k) { if (k !== "website" && k !== "consent") d[k] = String(v).trim(); });

@@ -294,7 +294,7 @@
     if (id === "instagram") openWeb("https://ig.me/m/" + encodeURIComponent(C.instagram));   // Instagram doğrudan mesaj (DM) ekranı
     if (id === "tiktok") openWeb("https://www.tiktok.com/@" + encodeURIComponent(C.tiktok));
   }
-  window.BB_openPrice = openPrice;
+  window.BB_openPrice = function (u, o) { if (window.BB_gate) window.BB_gate("msg", function () { openPrice(u, o); }); else openPrice(u, o); };
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-price]"); if (b) { e.preventDefault(); openPrice(null); } });
 
   document.addEventListener("bb:lang", function () { render(); });
