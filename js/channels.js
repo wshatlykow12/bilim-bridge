@@ -185,6 +185,7 @@
     var YO = yearOpts(); YO.list.forEach(function (v) { ys.appendChild(new Option(v, v)); }); ys.value = YO.def;
     var dt = el("input"); dt.type = "text"; dt.maxLength = 120; dt.placeholder = t("px_dep_text_ph"); dt.hidden = true;
     var nm = el("input"); nm.type = "text"; nm.placeholder = t("px_name_ph"); nm.autocomplete = "name"; nm.maxLength = 80;
+    var me0 = window.BB_ACC && window.BB_ACC.me(); if (me0 && me0.name) nm.value = me0.name;   // giriş yapmış öğrencinin adı hazır
     function fillLevels() {
       var lv = ls.value; ls.innerHTML = ""; ls.appendChild(new Option(u ? t("px_lvl_ph") : t("px_pick_uni_first"), ""));
       ((u && u.levels && u.levels.length) ? u.levels : []).forEach(function (l) { if (LV[l]) ls.appendChild(new Option(t(LV[l]), l)); });
@@ -283,8 +284,11 @@
       var r2 = el("div", "nv-act");
       var b1 = el("button", "btn btn-sm", "1 · " + t("imo_copy_num")); b1.type = "button"; b1.onclick = function () { copyText("+" + digits(C.imoNumber)); b1.textContent = "✓ " + t("px_copied"); };
       var b2 = el("button", "btn btn-gold btn-sm", "2 · " + t("px_copy_btn")); b2.type = "button"; b2.onclick = function () { copyText(msg); b2.textContent = "✓ " + t("px_copied"); };
-      r2.appendChild(b1); r2.appendChild(b2); pi.appendChild(r2); say(status, pi);
-      contactImo(); return;
+      // 3. adım: IMO'yu aç — öğrenci önce numarayı ve mesajı kopyalayabilsin diye otomatik açılmaz (Android'de sayfadan çıkar)
+      var b3 = el("button", "btn btn-sm", "3 · IMO ↗"); b3.type = "button"; b3.onclick = function () { contactImo(); };
+      r2.appendChild(b1); r2.appendChild(b2); r2.appendChild(b3); pi.appendChild(r2); say(status, pi);
+      copyText("+" + digits(C.imoNumber)); b1.textContent = "✓ " + t("px_copied");
+      return;
     }
     // Instagram / TikTok: hazır mesaj desteklenmiyor → mesaj panoya, profil/DM doğrudan açılır
     copyText(msg);

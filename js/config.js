@@ -29,3 +29,8 @@ window.BB_CONFIG = {
   responseHours: 24,
   workHours: "09:00 – 21:00 (Aşgabat)"   // iş saatlerin
 };
+
+// Sayfa yenilemesin: data-nosubmit formlar gönderilmez (satır içi onsubmit yerine — güvenlik politikası satır içi koda izin vermez)
+document.addEventListener("submit", function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-nosubmit")) e.preventDefault(); }, true);
+// Yönetim paneli başka bir sitenin içinde (iframe) açılamaz
+if (window.top !== window.self && /admin\.html/.test(location.pathname)) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.innerHTML = ""; } }

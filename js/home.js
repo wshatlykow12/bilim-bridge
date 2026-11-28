@@ -16,7 +16,7 @@
   var SVGNS = "http://www.w3.org/2000/svg", artSeq = 0;
   function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
   function uniArt(u, i) {
-    if (u.photo) { var img = el("img"); img.src = u.photo; img.alt = u.name; img.loading = "lazy"; return img; }
+    if (u.photo) { var img = el("img"); img.alt = u.name; img.width = 640; img.height = 360; if (window.BB_fastImg) window.BB_fastImg(img, u.photo, window.BB_thumb); else { img.src = u.photo; img.loading = "lazy"; } return img; }
     var c = PALETTE[i % PALETTE.length], gid = "ug" + u.id + "_" + (++artSeq);
     var s = svgEl("svg", { viewBox: "0 0 300 170", "aria-hidden": "true", preserveAspectRatio: "xMidYMid slice" });
     var d = svgEl("defs", {}), g = svgEl("linearGradient", { id: gid, x1: "0", y1: "0", x2: "1", y2: "1" });

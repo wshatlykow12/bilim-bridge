@@ -145,6 +145,7 @@
     h1.appendChild(document.createTextNode(u.name)); left.appendChild(h1);
     left.appendChild(el("p", "meta", "📍 " + u.city + (u.campus ? " · " + u.campus : "") + " · " + t(u.type === "devlet" ? "type_devlet" : "type_vakif")));
     var tags = el("div", "tags");
+    if (window.BB_isMyo && window.BB_isMyo(u)) tags.appendChild(el("span", "tag myo", "🎓 " + t("ux_myo")));
     if (u.tmRecognized === true) tags.appendChild(el("span", "tag", t("badge_rec")));
     else tags.appendChild(el("span", "tag warn", "⚠ " + t("u_tm_no")));
     if (u.tmPayment) tags.appendChild(el("span", "tag pay", t("badge_pay")));

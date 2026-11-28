@@ -901,3 +901,6 @@ body.gate-on .fab{display:none}
 .acc-fglink{justify-self:start;color:var(--g);font-weight:600;background:none;border:0;padding:8px 0;cursor:pointer;min-height:40px}
 .acc-form .lnk{background:none;border:0;color:var(--g);font-weight:600;cursor:pointer;padding:8px 0;min-height:40px;text-align:start}
 .acc-form .lnk:disabled{color:#8a948f;cursor:default}
+.hx-bg picture{display:block;width:100%;height:100%}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.tag.myo{background:#fff4e0;color:#8a5200;border-color:#f3d29a}

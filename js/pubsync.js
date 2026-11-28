@@ -12,6 +12,8 @@
       try { old = localStorage.getItem("bb_pub_data"); } catch (e) {}
       if (old === neu) return;
       try { localStorage.setItem("bb_pub_data", neu); } catch (e) { return; }
+      // ilk ziyarette sunucuda düzeltme yoksa sayfa zaten doğru: gereksiz yenileme yapma
+      if (old === null && neu === '{"overrides":{},"contacts":{}}') return;
       var fresh = Date.now() - t0 < 4000 && !sessionStorage.getItem("bb_pub_rl");
       if (fresh && /index\.html|\/$/.test(location.pathname + "") ) { sessionStorage.setItem("bb_pub_rl", "1"); location.reload(); }
     }).catch(function () {});

@@ -76,7 +76,7 @@ window.BB_UNIVERSITIES = [
     tmRecognized: null, agreement: false, feeFrom: null,
     programs: ["med","dent","pharm","eng","it","bus","nurse","law","psy"],
     campus: "Kavacık, Haliç",
-    facts: { founded: 2009, faculties: 12, programsCount: 74, intl: "8000+", dormCap: 2400, labs: 143 },
+    facts: { founded: 2009, faculties: 12, programsCount: 74, intl: "12000+", dormCap: 2400, labs: 143 },   // intl, labs: medipol.edu.tr "Bir Bakışta" (31.07.2025)
     features: ["hospital","dorm","english","labs"],
     website: "https://www.medipol.edu.tr/en", intlSite: "https://mio.medipol.edu.tr/",
     about: {
@@ -97,7 +97,7 @@ window.BB_UNIVERSITIES = [
     tmRecognized: null, agreement: false, feeFrom: null,
     programs: ["med","dent","pharm","eng","it","bus","nurse","psy"],
     campus: "Vadi İstanbul, Topkapı",
-    facts: { founded: 2015, students: "15500+", intl: "4000+", hospitals: 4 },
+    facts: { founded: 2015, students: "15500+", intl: "4500+", hospitals: 4 },   // intl: genel broşür 2024; hastaneler: istinye.edu.tr one-page
     features: ["hospital","dormPartner","english","erasmus","residence"],
     website: "https://www.istinye.edu.tr/", intlSite: "https://international.istinye.edu.tr/",
     about: {
@@ -315,6 +315,13 @@ window.BB_UNIVERSITIES = [
       u.progCount = o.progList.length;
     }
     u.edited = true;
+  });
+  // panelden gelen bağlantılar yalnızca https olabilir (javascript: vb. engellenir)
+  function safeUrl(v) { return typeof v === "string" && /^(https:\/\/|assets\/)/i.test(v.trim()) ? v.trim() : ""; }
+  out.forEach(function (u) {
+    ["website", "intlSite", "srcUrl", "logo", "photo"].forEach(function (k) { if (u[k] != null && !safeUrl(u[k])) delete u[k]; });
+    if (Array.isArray(u.photos)) u.photos = u.photos.filter(function (ph) { return ph && safeUrl(ph.src) && (!ph.url || safeUrl(ph.url)); });
+    ["about", "admission", "scholarships", "application"].forEach(function (k) { var o = u[k]; if (o && typeof o === "object") ["source", "portal", "url"].forEach(function (f) { if (o[f] != null && !safeUrl(o[f])) delete o[f]; }); });
   });
   out.forEach(function (u) { if (u.partner && !u.partner.since) delete u.partner; if (u.partner) delete u.partner.note; u.agreement = !!u.partner; if (u.deleted) u.hidden = true; });
   window.BB_UNIS_FULL = out;

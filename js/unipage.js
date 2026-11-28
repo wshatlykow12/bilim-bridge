@@ -7,7 +7,9 @@
   var lang = function () { return document.documentElement.lang || "tk"; };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function opt(v, txt) { var o = document.createElement("option"); o.value = v; o.textContent = txt; return o; }
-  function lc(s) { return String(s || "").toLocaleLowerCase("tr"); }
+  // arama: Türkçe harfler katlanır (I/İ/ı, ş→s, ç→c…) — "ISTANBUL", "ataturk", "Istanbul" hepsi bulur
+  var FOLD = { "ı": "i", "i̇": "i", "ş": "s", "ç": "c", "ğ": "g", "ö": "o", "ü": "u", "â": "a", "î": "i", "û": "u" };
+  function lc(s) { return String(s || "").toLocaleLowerCase("tr").replace(/i̇|[ışçğöüâîû]/g, function (c) { return FOLD[c] || c; }); }
   function sget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function sset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function fmtDate(d) {
@@ -30,7 +32,8 @@
   function isFav(id) { return MY.isFav(id); }
   function toggleFav(id) { MY.toggleFav(id); var n = document.getElementById("favN"); if (n) n.textContent = favs.length ? "(" + favs.length + ")" : ""; }
   function schTypes(u) { return (u.scholarships && u.scholarships.types) || []; }
-  function hasSch(u) { return !!(u.scholarships && (u.scholarships.text || (u.scholarships.items && u.scholarships.items.length))); }
+  // burs bilgisi: panelden girilen burs metni/kalemleri veya resmî kaynağa dayanan "scholarship" özelliği
+  function hasSch(u) { return !!((u.scholarships && (u.scholarships.text || (u.scholarships.items && u.scholarships.items.length))) || (u.features && u.features.indexOf("scholarship") > -1)); }
   var cmp = []; try { cmp = JSON.parse(sget("bb_cmp") || "[]").filter(function (id) { return byId(id); }); } catch (e) { cmp = []; }
   function byId(id) { for (var i = 0; i < U.length; i++) if (U[i].id === id) return U[i]; return null; }
 
@@ -115,7 +118,10 @@
     ["ar", "ru", "de", "fr", "es", "it"].forEach(function (l) { var n = U.filter(function (u) { return langsOf(u).indexOf(l) > -1; }).length; if (n) og.appendChild(opt(l, t("ux_lang_" + l + "_s") + " (" + n + ")")); });
     fg.appendChild(og);
     var fsc = $("#fSchF"); fsc.innerHTML = "";
-    [["", "ux_all"], ["any", "ux_sch_any"], ["full", "ux_sch_full"], ["partial", "ux_sch_partial"]].forEach(function (x) { fsc.appendChild(opt(x[0], t(x[1]))); });
+    // yalnızca gerçekten sonucu olan seçenekler gösterilir; hiç burs verisi yoksa filtre gizlenir
+    var nAny = U.filter(hasSch).length, nFull = U.filter(function (u) { return schTypes(u).indexOf("full") > -1; }).length, nPart = U.filter(function (u) { return schTypes(u).indexOf("partial") > -1; }).length;
+    [["", "ux_all", 1], ["any", "ux_sch_any", nAny], ["full", "ux_sch_full", nFull], ["partial", "ux_sch_partial", nPart]].forEach(function (x) { if (x[2]) fsc.appendChild(opt(x[0], t(x[1]) + (x[0] ? " (" + x[2] + ")" : ""))); });
+    fsc.closest("label").hidden = !nAny;
     var fp = $("#fProg"); fp.innerHTML = ""; fp.appendChild(opt("", t("f_prog")));
     var g1 = document.createElement("optgroup"); g1.label = t("f_groups");
     P.filter(function (p) { return p !== "other"; }).forEach(function (p) { g1.appendChild(opt(p, t("p_" + p))); });
@@ -209,6 +215,7 @@
     var h = el("h3"); var hl = el("a", null, u.name); hl.href = "#/uni/" + u.id; h.appendChild(hl); b.appendChild(h);
     b.appendChild(el("div", "ux-city", "📍 " + u.city + (u.founded ? " · " + u.founded : "")));
     var tg = el("div", "tags");
+    if (window.BB_isMyo && window.BB_isMyo(u)) tg.appendChild(el("span", "tag myo", "🎓 " + t("ux_myo")));
     if (u.tmRecognized === true) tg.appendChild(el("span", "tag", t("badge_rec")));
     else tg.appendChild(el("span", "tag warn", "⚠ " + t("u_tm_no")));
     if (u.partner) tg.appendChild(el("span", "tag partner", "🤝 " + t("px_partner_badge")));
@@ -408,7 +415,7 @@
     var list = filtered();
     $("#tabUnisN").textContent = "(" + list.length + ")";
     $("#fApply").textContent = t("ux_f_apply", { n: list.length });
-    var fc = $("#fCount"), n = activeCount(); fc.hidden = !n; fc.textContent = n;
+    var fc = $("#fCount"), n = activeCount(); fc.hidden = !n; fc.textContent = n; $("#fReset").disabled = !n && !st.q;   // temizlenecek filtre yoksa pasif
     var progs = progRows();
     $("#tabProgsN").textContent = "(" + progs.length + ")";
     $("#tabUnis").classList.toggle("on", st.tab === "unis"); $("#tabProgs").classList.toggle("on", st.tab === "progs");

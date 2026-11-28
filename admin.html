@@ -2,6 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Bilim Bridge — Yönetim paneli</title>
@@ -98,7 +101,7 @@ td{padding:3px}td input,td select{padding:6px 8px}
   </aside>
   <main id="main">
     <div class="empty" id="emptyMsg">Soldan bir üniversite seçin.</div>
-    <form id="ed" hidden onsubmit="return false"></form>
+    <form id="ed" hidden data-nosubmit></form>
   </main>
 </div>
 <div class="bar" id="bar" hidden>
@@ -108,13 +111,13 @@ td{padding:3px}td input,td select{padding:6px 8px}
   <span class="msg" id="msg"></span>
 </div>
 
-<script src="js/config.js?v=48"></script>
+<script src="js/config.js?v=49"></script>
 <script src="js/universities-all.js?v=8"></script>
 <script src="js/photos.js?v=8"></script>
 <script src="js/uni-overrides.js?v=10"></script>
 <script src="js/sources.js?v=8"></script>
 <script src="js/logos.js?v=35"></script>
-<script src="js/universities.js?v=49"></script>
+<script src="js/universities.js?v=50"></script>
 <script src="js/admin.js?v=49"></script>
 </body>
 </html>
