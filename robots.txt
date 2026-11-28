@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /sohbet.html
+Disallow: /setup/
+
+Sitemap: https://bilim-bridge.firebaseapp.com/sitemap.xml

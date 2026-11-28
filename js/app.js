@@ -40,6 +40,9 @@
   function applyLang() {
     var L = LANGS.filter(function (l) { return l.code === lang; })[0];
     document.documentElement.lang = lang;
+    // Google: her dilin kendi adresi (?lang=xx); asıl adres firebaseapp.com (Türkmenistan'dan açılan)
+    var cn = document.getElementById("canon");
+    if (cn) cn.href = "https://bilim-bridge.firebaseapp.com/" + (new URLSearchParams(location.search).get("lang") ? "?lang=" + lang : "");
     document.documentElement.dir = L && L.rtl ? "rtl" : "ltr";
     $$("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
     $$("[data-tp]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-tp")); });
