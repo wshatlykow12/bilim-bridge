@@ -50,6 +50,8 @@
           exp: Date.now() + (Number(j.expiresIn || j.expires_in || 3600) - 120) * 1000, email: j.email || (S && S.email) || "" };
     sset(S); return S;
   }
+  // Firebase e-posta dili (desteklenmeyen dil İngilizceye düşer)
+  function loc(l) { return ({ tk: "tr", kk: "ru", ky: "ru", tg: "ru" })[l] || l || "tr"; }
   var refreshing = null;
   function idToken() {
     if (!S || !S.rt) return Promise.reject("st_auth");
@@ -101,6 +103,16 @@
     signIn: function (email, pw) { return post(AUTH + "signInWithPassword?key=" + KEY, { email: email, password: pw, returnSecureToken: true }).then(keep); },
     setPassword: function (pw) { return idToken().then(function (tk) { return post(AUTH + "update?key=" + KEY, { idToken: tk, password: pw, returnSecureToken: true }).then(keep); }); },
     signOut: function () { S = null; sset(null); },
+    // Firebase'in kendi e-postaları (bağlantılı): onay ve şifre sıfırlama. Bağlantı bilim-bridge.firebaseapp.com'da açılır.
+    sendVerify: function (lang) {
+      return idToken().then(function (tk) { return req(AUTH + "sendOobCode?key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json", "X-Firebase-Locale": loc(lang) }, body: JSON.stringify({ requestType: "VERIFY_EMAIL", idToken: tk }) }); });
+    },
+    sendReset: function (email, lang) {
+      return req(AUTH + "sendOobCode?key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json", "X-Firebase-Locale": loc(lang) }, body: JSON.stringify({ requestType: "PASSWORD_RESET", email: email }) });
+    },
+    getAnon: function (path) {   // herkese açık belge (ör. telefon kaydı var mı?)
+      return req(DOCS + "/" + path, { method: "GET" }).then(function (d) { return decFields(d.fields); }, function (e) { if (e === "nf") return null; throw e; });
+    },
     // Firestore
     get: function (path) {
       return authed("GET", DOCS + "/" + path).then(function (d) { return decFields(d.fields); }, function (e) { if (e === "nf") return null; throw e; });

@@ -63,8 +63,22 @@
   function isAndroid() { return /Android/i.test(navigator.userAgent); }
   // IMO'nun numaraya sohbet açan herkese açık bir linki yok: uygulamayı doğrudan açıyoruz,
   // numarayı sessizce panoya koyuyoruz (IMO'da arama kutusuna yapıştırılabilir).
+  // IMO profil bağlantısı (config.imoLink) varsa: IMO doğrudan bizim sohbetimizle açılır, numara kopyalamaya gerek kalmaz
+  function imoProfile() { return C.imoLink && /^https:\/\//.test(C.imoLink) ? C.imoLink : ""; }
+  function inApp() { return /BilimBridgeApp/.test(navigator.userAgent); }
+  // hazır mesajla IMO: mesaj panoya kopyalanır; IMO bizim sohbetle (profil bağlantısı) ya da mesaj yazılmış olarak (paylaş) açılır
+  function imoSend(text) {
+    if (text) copyText(text).then(function (okc) { if (okc) toast(t("imo_msg_ready")); });
+    var pl = imoProfile();
+    if (pl) { if (inApp()) location.href = pl; else openWeb(pl); return; }
+    if (text && inApp()) { location.href = "intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=" + encodeURIComponent(text) + ";package=com.imo.android.imoim;end"; return; }
+    if (text && navigator.share && isMobile()) { navigator.share({ text: text }).catch(function () {}); return; }
+    contactImo(text);
+  }
+  window.BB_imoSend = imoSend;
   function contactImo(msgCopied) {
     var num = C.imoNumber || "";
+    if (imoProfile()) { imoSend(msgCopied || ""); return; }
     copyText(msgCopied || ("+" + digits(num)));
     if (isAndroid()) { location.href = "intent://#Intent;package=com.imo.android.imoim;S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=com.imo.android.imoim") + ";end"; return; }
     openApp("imo://", null, function () { imoInfo(num); });

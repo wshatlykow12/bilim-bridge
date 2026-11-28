@@ -38,6 +38,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // telefon kaydı: her numaraya tek hesap; girişte "bu numara e-postayla mı kayıtlı?" sorusu için okunabilir.
+    // Yalnızca uid ve e-postalı/e-postasız bilgisi tutulur (e-posta adresi TUTULMAZ). Bir kez yazılır, değiştirilemez.
+    match /phones/{p} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && p.matches('^[0-9]{6,15}$')
+        && request.resource.data.keys().hasOnly(['uid', 'mail'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.mail is bool;
+      allow update, delete: if false;
+    }
+
     match /applications/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn()

@@ -904,3 +904,10 @@ body.gate-on .fab{display:none}
 .hx-bg picture{display:block;width:100%;height:100%}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .tag.myo{background:#fff4e0;color:#8a5200;border-color:#f3d29a}
+/* hesap: destek kutusu, giriş türü */
+.acc-help{margin:16px 0 6px;padding:14px;border-radius:14px;background:#f3f8f5;border:1px solid #d7e8de}
+.acc-help h4{margin:0 0 4px;font-size:1rem}
+.acc-help-msg{width:100%;box-sizing:border-box;margin:8px 0 10px;padding:10px;border-radius:10px;border:1px solid #cfdcd4;font:inherit;font-size:.9rem;resize:none;background:#fff}
+.btn-imo{background:#1d8bf1;color:#fff;width:100%;min-height:48px}
+.btn-imo:hover{background:#1478d4}
+.acc-swap{display:inline-block;margin:-4px 0 10px;font-size:.9rem}
