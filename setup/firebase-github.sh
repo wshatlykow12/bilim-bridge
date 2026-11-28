@@ -23,11 +23,14 @@ gcloud iam workload-identity-pools providers describe github --location=global -
     --attribute-condition="assertion.repository=='$R'" >/dev/null
 echo "▶ Yayın hesabı…"
 gcloud iam service-accounts describe $SA >/dev/null 2>&1 || gcloud iam service-accounts create gh-deploy --display-name="GitHub yayın (Bilim Bridge)" >/dev/null
+# yeni hesap Google'ın her yerinde birkaç saniye içinde görünür: hazır olana kadar tekrar dene
+retry() { for i in 1 2 3 4 5 6 7 8 9 10 11 12; do "$@" >/dev/null 2>&1 && return 0; echo "  … bekleniyor ($i)"; sleep 10; done; "$@"; }
 for r in roles/firebasehosting.admin roles/firebaserules.admin roles/firebase.viewer roles/serviceusage.serviceUsageConsumer; do
-  gcloud projects add-iam-policy-binding $P --member="serviceAccount:$SA" --role=$r --condition=None >/dev/null
+  retry gcloud projects add-iam-policy-binding $P --member="serviceAccount:$SA" --role=$r --condition=None
 done
-gcloud iam service-accounts add-iam-policy-binding $SA --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/$N/locations/global/workloadIdentityPools/github/attribute.repository/$R" >/dev/null
+retry gcloud iam service-accounts add-iam-policy-binding $SA --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$N/locations/global/workloadIdentityPools/github/attribute.repository/$R"
+echo "  ✓ yetkiler verildi"
 echo "▶ İlk yayın…"
 rm -rf ~/bb-deploy && git clone -q --depth 1 https://github.com/$R ~/bb-deploy && cd ~/bb-deploy
 firebase deploy --only hosting,firestore:rules --project $P --non-interactive
