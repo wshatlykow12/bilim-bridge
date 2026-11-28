@@ -73,8 +73,18 @@
     if (pl) {
       // Android: bağlantı doğrudan IMO uygulamasında açılır (tarayıcı araya girmez); IMO açamazsa profil sayfası açılır
       if (isAndroid()) {
-        var it = "intent://" + pl.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=com.imo.android.imoim;S.browser_fallback_url=" + encodeURIComponent(pl) + ";end";
+        // IMO'nun kendi adresi (profil sayfasındaki "uygulamada aç" bağlantısıyla aynı): imo://profile.user/<paylaşım kimliği>
+        var sid = (pl.match(/profileshare\/([^/?#]+)/) || [])[1];
+        var it = sid
+          ? "intent://profile.user/" + sid + "#Intent;scheme=imo;package=com.imo.android.imoim;S.browser_fallback_url=" + encodeURIComponent(pl) + ";end"
+          : "intent://" + pl.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=com.imo.android.imoim;S.browser_fallback_url=" + encodeURIComponent(pl) + ";end";
         setTimeout(function () { location.href = it; }, 250);
+      } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent) && /profileshare\//.test(pl)) {
+        // iPhone: önce IMO uygulaması, açılmazsa profil sayfası
+        var sid2 = pl.match(/profileshare\/([^/?#]+)/)[1];
+        var left = false; document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; }, { once: true });
+        setTimeout(function () { location.href = "imo://profile.user/" + sid2; }, 250);
+        setTimeout(function () { if (!left && !document.hidden) location.href = pl; }, 2000);
       } else if (inApp()) setTimeout(function () { location.href = pl; }, 250);
       else openWeb(pl);
       return;
