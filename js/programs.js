@@ -308,11 +308,13 @@
     // ALAN ŞERİDİ
     var cb = el("nav", "pp-cbarw"); cb.setAttribute("data-ta", "pp_cats");
     var cw = el("div", "wrap pp-cbarin");
-    var cg = el("div", "pp-cbar"); cg.id = "ppCats"; cg.setAttribute("role", "list");
-    var cm = el("button", "pp-cmore"); cm.type = "button"; cm.id = "ppCMore"; cm.hidden = true; cm.setAttribute("aria-controls", "ppCats");
-    cm.onclick = function () { catsOpen = !catsOpen; fitCats(); };
-    cw.appendChild(cg); cw.appendChild(cm); cb.appendChild(cw); root.appendChild(cb);
-    window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fitCats, 120); });
+    var pl = el("button", "pp-cnav prev"); pl.type = "button"; pl.innerHTML = svg(IC.chevL); pl.setAttribute("data-ta", "pp_prev"); pl.onclick = function () { scrollCats(-1); };
+    var cg = el("div", "pp-cbar"); cg.id = "ppCats"; cg.setAttribute("role", "list"); cg.tabIndex = 0;
+    var pr = el("button", "pp-cnav next"); pr.type = "button"; pr.innerHTML = svg(IC.chevR); pr.setAttribute("data-ta", "pp_next"); pr.onclick = function () { scrollCats(1); };
+    cw.appendChild(pl); cw.appendChild(cg); cw.appendChild(pr); cb.appendChild(cw);
+    var dots = el("div", "wrap pp-cdots"); dots.id = "ppCDots"; dots.setAttribute("aria-hidden", "true"); cb.appendChild(dots); root.appendChild(cb);
+    cg.addEventListener("scroll", function () { clearTimeout(fitT); fitT = setTimeout(navState, 60); }, { passive: true });
+    window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(navState, 120); });
 
     // LİSTE + FİLTRE
     var ls = el("section", "pp-sec pp-listsec"); ls.id = "ppList"; var lw = el("div", "wrap pp-layout");
@@ -382,33 +384,25 @@
     r.querySelectorAll("[data-tp]").forEach(function (x) { x.placeholder = t(x.getAttribute("data-tp")); });
     r.querySelectorAll("[data-ta]").forEach(function (x) { x.setAttribute("aria-label", t(x.getAttribute("data-ta"))); if (x.tagName === "BUTTON" && !x.textContent) x.title = t(x.getAttribute("data-ta")); });
   }
-  // alanlar: tam kartlar halinde satırlara dizilir (yarım kart görünmez); 2 satırdan fazlası "Tüm alanlar" ile açılır
-  var catsOpen = false, fitT = 0;
-  function fitCats() {
-    var g = $("#ppCats"), m = $("#ppCMore"); if (!g || !m) return;
-    var items = [].slice.call(g.children); items.forEach(function (x) { x.hidden = false; });
-    if (!items.length || !g.offsetParent) return;
-    var mobile = window.innerWidth < 641, rows = mobile ? 3 : 2, tops = [];
-    items.forEach(function (x) { if (tops.indexOf(x.offsetTop) < 0) tops.push(x.offsetTop); });
-    var hidden = 0;
-    if (!catsOpen && tops.length > rows) {
-      var limit = tops[rows - 1];
-      items.forEach(function (x) { if (x.offsetTop > limit && !x.classList.contains("on")) { x.hidden = true; hidden++; } });
-    }
-    m.hidden = tops.length <= rows;
-    m.textContent = catsOpen ? t("pp_cats_less") : t("pp_cats_more", { n: hidden });
-    m.setAttribute("aria-expanded", String(catsOpen));
-  }
+  var fitT = 0;
   function scrollCats(dir) {
     var g = $("#ppCats"); if (!g) return;
     var rtl = document.documentElement.dir === "rtl";
-    g.scrollBy({ left: dir * (rtl ? -1 : 1) * Math.max(240, g.clientWidth * 0.8), behavior: "smooth" });
+    // bir "sayfa" kaydır: ekranda tam görünen kart sayısı kadar (yarım kart kalmaz — CSS scroll-snap)
+    g.scrollBy({ left: dir * (rtl ? -1 : 1) * (g.clientWidth + 10), behavior: "smooth" });
   }
   function navState() {
     var g = $("#ppCats"); if (!g) return;
     var max = g.scrollWidth - g.clientWidth - 2, x = Math.abs(g.scrollLeft);
     var p = $(".pp-cnav.prev"), n = $(".pp-cnav.next");
     if (p) p.disabled = x <= 2; if (n) n.disabled = x >= max;
+    // sayfa noktaları (kaç ekranlık alan var, hangisindesin)
+    var d = $("#ppCDots"); if (d) {
+      var pages = Math.max(1, Math.ceil((g.scrollWidth + 10) / (g.clientWidth + 10) - 0.01)), cur = max > 0 ? Math.round(x / max * (pages - 1)) : 0;
+      if (d.children.length !== pages) { d.innerHTML = ""; for (var i = 0; i < pages; i++) d.appendChild(el("i")); }
+      [].forEach.call(d.children, function (c, i) { c.classList.toggle("on", i === cur); });
+      d.hidden = pages < 2;
+    }
   }
   function drawer(open) {
     var fb = $("#ppFilters"); if (!fb) return;
@@ -525,7 +519,7 @@
     }
     card("", null, t("pp_all"), P.length);
     CATS.forEach(function (c) { if (cnt[c.k]) card(c.k, c, pick(c.n), cnt[c.k]); });
-    g.scrollLeft = sx; fitCats(); setTimeout(fitCats, 60);
+    g.scrollLeft = sx; setTimeout(navState, 0);
   }
   function setCareer(k, scroll) {
     st.career = st.career === k ? "" : k; page = 1; writeHash(); renderCareers(); renderList(true);

@@ -61,11 +61,11 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 /* ---------- ALAN ŞERİDİ ---------- */
 .pp-cbarw{position:relative;z-index:2;margin-top:-24px}
 .pp-cbarin{display:flex;align-items:center;gap:8px}
-.pp-cbarin{flex-direction:column;align-items:stretch}
-.pp-cbar{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 4px}
+/* tek satır, yana kaydırılır; kart genişliği ekrana tam sayıda kart sığacak şekilde hesaplanır → yarım kart görünmez */
+.pp-cbar{--n:5;display:flex;gap:10px;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:6px 0 10px}
 .pp-cbar::-webkit-scrollbar{display:none}
-.pp-cat[hidden]{display:none}
-.pp-cat{flex:0 1 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;min-height:64px;border:1px solid var(--pline);border-radius:14px;background:#fff;box-shadow:var(--psh);font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pp-cbar::-webkit-scrollbar{display:none}
+.pp-cat{flex:0 0 calc((100% - (var(--n) - 1) * 10px) / var(--n));min-width:0;scroll-snap-align:start;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;min-height:64px;border:1px solid var(--pline);border-radius:14px;background:#fff;box-shadow:var(--psh);font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 [dir=rtl] .pp-cat{padding:10px 10px 10px 16px}
 .pp-cat .pp-ic,.pp-career .pp-ic,.pp-cphead .pp-ic{width:34px;height:34px;border-radius:0;background:none;box-shadow:none}
 .pp-cat .pp-ic svg,.pp-career .pp-ic svg,.pp-cphead .pp-ic svg{width:30px;height:30px;stroke:var(--g-dk);stroke-width:1.9}
@@ -74,7 +74,7 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 .pp-cat.on{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 8px 22px rgba(0,107,69,.28)}
 .pp-cat.on .pp-ic{background:none}.pp-cat.on .pp-ic svg,.pp-cat.on .pp-ic svg .a{stroke:#fff}
 .pp-ctx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.pp-ctx b{font:700 14.5px/1.25 var(--pfh);max-width:240px}
+.pp-ctx b{font:700 14.5px/1.25 var(--pfh);overflow-wrap:break-word;hyphens:auto}
 .pp-cn{color:var(--mut);font-size:12.5px;font-weight:500}
 .pp-cat.on .pp-cn{color:rgba(255,255,255,.82)}
 .pp-cnav{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--pline);border-radius:50%;background:#fff;box-shadow:var(--psh);cursor:pointer;color:var(--g)}
@@ -337,7 +337,6 @@ body.pp-fopen .fab{display:none}
   .pp-utools{grid-template-columns:1fr 1fr}
   .pp-utools input{grid-column:1/-1}
   .pp-dnav{top:66px}
-  .pp-cnav{display:none}
   .pp-grid.list .pp-cbody{grid-template-columns:1fr}
   .pp-grid.list .pp-cact,.pp-grid.list .pp-cmpc{grid-column:1;grid-row:auto;width:auto;margin-top:6px}
   .pp-grid.list .pp-cact{grid-template-columns:1fr 1fr}
@@ -377,7 +376,11 @@ body.pp-fopen .fab{display:none}
 }
 @media (prefers-reduced-motion:reduce){.pp-card,.pp-cat,.pp-filters,.pp-fav,.pp-cbar{transition:none;scroll-behavior:auto}}
 
-/* alan şeridi: "tüm alanlar" düğmesi */
-.pp-cmore{align-self:flex-start;margin-top:6px;border:0;background:none;color:var(--g);font:700 14px var(--pfh);cursor:pointer;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
-.pp-cmore[hidden]{display:none}
-@media (max-width:640px){.pp-cbar{gap:8px}.pp-cat{flex:1 1 calc(50% - 8px);min-width:0}.pp-ctx b{max-width:none}}
+/* alan şeridi: ekran genişliğine göre tam görünen kart sayısı */
+@media (max-width:1180px){.pp-cbar{--n:4}}
+@media (max-width:900px){.pp-cbar{--n:3}}
+@media (max-width:640px){.pp-cbar{--n:2;gap:8px}.pp-cat{flex-basis:calc((100% - 8px) / 2);flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}.pp-cnav{display:none}}
+.pp-cdots{display:flex;justify-content:center;gap:6px;padding-top:2px}
+.pp-cdots[hidden]{display:none}
+.pp-cdots i{width:7px;height:7px;border-radius:999px;background:#C9D8CF;transition:width .2s,background .2s}
+.pp-cdots i.on{width:22px;background:var(--g)}
