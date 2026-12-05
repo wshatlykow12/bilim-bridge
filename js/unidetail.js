@@ -272,9 +272,8 @@
         if (!rows.length) return;
         var det = el("details", "allprogs"); if (!lv[0]) det.open = rows.length <= 40;
         det.appendChild(el("summary", null, t(lv[1]) + " — " + t("u_progcount", { n: rows.length })));
-        if (lang() !== "tr") det.appendChild(el("p", "hint ux-pn-note", "ⓘ " + t("ux_pn_official")));
         var ul = el("ul", "fac-list");
-        rows.forEach(function (c) { var li = el("li", null, (PN[c >> 2] || "") + (c & 2 ? " · EN" : "")); li.lang = "tr"; ul.appendChild(li); });
+        rows.forEach(function (c) { var nm = PN[c >> 2] || "", tn = window.BB_pname ? window.BB_pname(nm) : nm; var li = el("li", null, tn + (c & 2 ? " · EN" : "")); if (tn !== nm) li.title = nm; else li.lang = "tr"; ul.appendChild(li); });
         det.appendChild(ul); wrap.appendChild(det);
       });
     }

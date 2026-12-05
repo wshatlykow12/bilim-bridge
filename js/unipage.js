@@ -1,6 +1,7 @@
 // ÜNİVERSİTELER SAYFASI: arama, filtreler, sıralama, sayfalama, bölümler sekmesi, karşılaştırma
 (function () {
   "use strict";
+  var pn = function (n) { return window.BB_pname ? window.BB_pname(n) : n; };
   var U = window.BB_UNIVERSITIES, PN = window.BB_PROG_NAMES || [], P = window.BB_PROGRAMS, S = window.BB_SOURCES || {};
   var t = function (k, v) { return window.BB_t(k, v); };
   var $ = function (s) { return document.querySelector(s); };
@@ -229,14 +230,14 @@
     b.appendChild(dp);
     if (st.career) {
       var cc = careerCodes(u, st.career, st.lng), names = [];
-      cc.forEach(function (x) { var n = PN[x >> 2] + (x & 2 ? " (EN)" : ""); if (names.indexOf(n) < 0) names.push(n); });
+      cc.forEach(function (x) { var n = pn(PN[x >> 2]) + (x & 2 ? " (EN)" : ""); if (names.indexOf(n) < 0) names.push(n); });
       names.sort(function (a2, b2) { return a2.localeCompare(b2, "tr"); });
       var ph = el("div", "prog-hit cf-hit"); ph.appendChild(el("b", null, "✓ " + t("cf_rel") + ": "));
       ph.appendChild(document.createTextNode(names.slice(0, 5).join(", ") + (names.length > 5 ? " +" + (names.length - 5) : ""))); b.appendChild(ph);
     }
     if (st.prog && st.prog.indexOf("n:") === 0) {
       var codes = (u.pl || []).filter(function (x) { return (x >> 2) === +st.prog.slice(2); });
-      b.appendChild(el("div", "prog-hit", "✓ " + PN[+st.prog.slice(2)] + " — " + codes.map(function (x) { return t(x & 1 ? "lv_assoc" : "lv_bach") + (x & 2 ? " (EN)" : ""); }).join(", ")));
+      b.appendChild(el("div", "prog-hit", "✓ " + pn(PN[+st.prog.slice(2)]) + " — " + codes.map(function (x) { return t(x & 1 ? "lv_assoc" : "lv_bach") + (x & 2 ? " (EN)" : ""); }).join(", ")));
     }
     var ft = el("div", "ux-foot");
     var meta = el("span", "ux-meta", (u.progCount ? t("u_progcount", { n: u.progCount }) : "") + (stu(u) ? " · " + t("ux_students_n", { n: stu(u).toLocaleString("tr") }) : ""));
@@ -402,7 +403,7 @@
     sel.hidden = !save; sel.innerHTML = "";
     if (save) {
       var cur = CAREERS.filter(function (c) { return c[0] === save; })[0];
-      var progs = Object.keys(CIDX[save]).map(function (i) { return PN[i]; }).sort(function (a2, b2) { return a2.localeCompare(b2, "tr"); });
+      var progs = Object.keys(CIDX[save]).map(function (i) { return pn(PN[i]); }).sort(function (a2, b2) { return a2.localeCompare(b2, "tr"); });
       sel.appendChild(el("b", null, cur[1] + " " + t("cf_" + save) + " — " + t("cf_progs") + ": "));
       sel.appendChild(document.createTextNode(progs.slice(0, 12).join(", ") + (progs.length > 12 ? " +" + (progs.length - 12) : "")));
       var x = el("button", "reset", "✕ " + t("cf_clear")); x.type = "button"; x.onclick = function () { st.career = ""; st.page = 1; render(); }; sel.appendChild(x);
@@ -435,7 +436,7 @@
       if (!progs.length) pb.appendChild(el("div", "empty", t("no_unis")));
       progs.slice(from, from + per).forEach(function (r) {
         var a = el("button", "ux-prog"); a.type = "button";
-        a.appendChild(el("b", null, r.name));
+        a.appendChild(el("b", null, pn(r.name))); if (pn(r.name) !== r.name) a.title = r.name;
         a.appendChild(el("span", null, t("ux_prog_unis", { n: r.n }) + (r.en ? " · EN " + r.en : "") + (r.assoc && !r.bach ? " · " + t("lv_assoc") : "")));
         a.onclick = function () { st.prog = "n:" + r.i; st.q = ""; st.tab = "unis"; st.page = 1; sync(); render(); };
         pb.appendChild(a);
@@ -463,7 +464,7 @@
     });
     var rows = Object.keys(agg).map(function (k) { return agg[k]; });
     if (st.prog && st.prog.indexOf("n:") !== 0) rows = rows.filter(function (r) { return catOf(r.name, st.prog); });
-    if (q) rows = rows.filter(function (r) { return lc(r.name).indexOf(q) > -1; });
+    if (q) rows = rows.filter(function (r) { return lc(r.name).indexOf(q) > -1 || lc(pn(r.name)).indexOf(q) > -1; });
     rows.sort(function (a, b) { return st.sort === "name" ? a.name.localeCompare(b.name, "tr") : (b.n - a.n || a.name.localeCompare(b.name, "tr")); });
     return rows;
   }

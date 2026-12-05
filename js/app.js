@@ -3,7 +3,7 @@
   var PN = window.BB_PROG_NAMES || [], PUSED = {};
   window.BB_UNIVERSITIES.forEach(function (u) { (u.pl || []).forEach(function (c) { PUSED[c >> 2] = 1; }); });
   // bölüm etiketi: "n:12" → gerçek bölüm adı, "med" → çeviri
-  function progLabel(v) { return (v && v.indexOf("n:") === 0) ? (PN[+v.slice(2)] || v) : t("p_" + v); }
+  function progLabel(v) { if (v && v.indexOf("n:") === 0) { var n0 = PN[+v.slice(2)] || v; return window.BB_pname ? window.BB_pname(n0) : n0; } return t("p_" + v); }
   window.BB_progLabel = function (v) { return progLabel(v); };
   var C = window.BB_CONFIG, U = window.BB_UNIVERSITIES, P = window.BB_PROGRAMS,
       T = window.BB_T, LANGS = window.BB_LANGS;

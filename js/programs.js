@@ -115,7 +115,7 @@
   }
 
   // ---------------- yardımcılar ----------------
-  function nameOf(p) { var o = p.ov || {}; return (o.names && pick(o.names)) || (p.feat && pick(p.feat.n)) || p.name; }
+  function nameOf(p) { var o = p.ov || {}; return (o.names && pick(o.names)) || (p.feat && pick(p.feat.n)) || (window.BB_pname ? window.BB_pname(p.name, lang()) : p.name); }
   function catName(k) { var c = CBY[k] || CBY.other; return c ? pick(c.n) : k; }
   function lvList(p) { return LVS.filter(function (l) { return p.lv[l]; }); }
   function lvText(p) { var a = lvList(p).map(function (l) { return t(LV[l]); }); return a.length ? a.join(" · ") : t("pp_verifying"); }
@@ -187,7 +187,7 @@
   function careerOf(k) { for (var i = 0; i < CAREERS.length; i++) if (CAREERS[i].k === k) return CAREERS[i]; return null; }
   function textMatch(p, q) {
     if (p.key.indexOf(q) > -1) return 3;
-    var o = p.ov || {}, names = [o.names, p.feat && p.feat.n];
+    var o = p.ov || {}, pr = (window.BB_PNAMES || {})[p.name], names = [o.names, p.feat && p.feat.n, pr && { tk: pr[0], en: pr[1], ru: pr[2], ar: pr[3] }];
     for (var i = 0; i < names.length; i++) if (names[i]) for (var l in names[i]) if (norm(names[i][l]).indexOf(q) > -1) return 3;
     var c = CBY[p.cat]; if (c) for (var l2 in c.n) if (norm(c.n[l2]).indexOf(q) > -1) return 2;
     for (var j = 0; j < CAREERS.length; j++) { var cr = CAREERS[j]; if (cr.p.indexOf(p.name) > -1) for (var l3 in cr.n) if (norm(cr.n[l3]).indexOf(q) > -1) return 2; }

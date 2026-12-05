@@ -238,7 +238,7 @@
         (u.pl || []).filter(function (c) { return lvl === "associate" ? (c & 1) : !(c & 1); })
           .map(function (c) { return PN[c >> 2] + (c & 2 ? " (EN)" : ""); })
           .filter(function (n, i, a) { return n && a.indexOf(n) === i; })
-          .sort(function (a, b) { return a.localeCompare(b, "tr"); }).forEach(function (n) { ds.appendChild(new Option(n, n)); });
+          .sort(function (a, b) { return a.localeCompare(b, "tr"); }).forEach(function (n) { var b0 = n.replace(/ \(EN\)$/, ""), tn = window.BB_pname ? window.BB_pname(b0) : b0; ds.appendChild(new Option(tn + (tn !== b0 ? " — " + b0 : "") + (n !== b0 ? " (EN)" : ""), n)); });
       }
       ds.disabled = !u || !lvl; if (pv && [].some.call(ds.options, function (o) { return o.value === pv; })) ds.value = pv;
       if (opts.dep) { ds.value = opts.dep; opts.dep = null; }
