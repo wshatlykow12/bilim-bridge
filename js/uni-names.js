@@ -1,12 +1,12 @@
 // Bilim Bridge — üniversite adları ÇEVRİLMEZ, yalnızca dilin alfabesine göre yazılır (harf çevirisi).
 // ör. "Altınbaş Üniversitesi" → tk "Altynbaş Üniwersitesi", ru "Алтынбаш Университеси", ar "ألتينباش أونيفيرسيتيسي"
-// tr/en: resmî yazım. Başvuru mesajlarında ve aramada resmî Türkçe ad korunur.
+// Kurum türü (Üniversitesi, Enstitüsü, Meslek Yüksekokulu) o dile ÇEVRİLİR. tr: resmî ad. Başvuru mesajlarında ve aramada resmî Türkçe ad korunur.
 (function () {
   "use strict";
   var V = "aeıioöuüâîû";
   function isV(c) { return c && V.indexOf(c) > -1; }
   function lower(s) { return s.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase(); }
-  var TK = { "ı": "y", c: "j", j: "ž", "ğ": "g", v: "w", "â": "a", "î": "i", "û": "u", q: "k", x: "ks" };
+  var TK = { "ı": "y", y: "ý", c: "j", j: "ž", "ğ": "g", v: "w", "â": "a", "î": "i", "û": "u", q: "k", x: "ks" };
   var UZ = { "ı": "i", "ş": "sh", "ç": "ch", "ğ": "gʻ", "ö": "oʻ", "ü": "u", c: "j", "â": "a", "î": "i", "û": "u" };
   var RU = { a: "а", b: "б", c: "дж", "ç": "ч", d: "д", e: "е", f: "ф", g: "г", "ğ": "г", h: "х", "ı": "ы", i: "и", j: "ж", k: "к", l: "л", m: "м", n: "н", o: "о", "ö": "ё", p: "п", r: "р", s: "с", "ş": "ш", t: "т", u: "у", "ü": "ю", v: "в", y: "й", z: "з", "â": "а", "î": "и", "û": "у", q: "к", w: "в", x: "кс" };
   var KK = { "ö": "ө", "ü": "ү", "ğ": "ғ", "ı": "ы" };
@@ -47,10 +47,16 @@
     return out;
   }
   var CACHE = {};
-  function conv(name, lang) {
-    if (!name || lang === "tr" || lang === "en" || !lang) return name;
-    var k = lang + "|" + name; if (CACHE[k]) return CACHE[k];
-    var r = name.replace(/[A-Za-zÇĞİIÖŞÜçğıiöşüÂÎÛâîû]+/g, function (w) {
+  // kurum türü ÇEVRİLİR, özel ad yalnızca harf çevirisiyle yazılır. {n} = özel ad
+  var KIND = {
+    uni: { en: "{n} University", tk: "{n} uniwersiteti", uz: "{n} universiteti", kk: "{n} университеті", ky: "{n} университети", ru: "Университет {n}", tg: "Донишгоҳи {n}", ar: "جامعة {n}" },
+    ins: { en: "{n} Institute of Technology", tk: "{n} ýokary tehnologiýa instituty", uz: "{n} yuqori texnologiyalar instituti", kk: "{n} жоғары технологиялар институты", ky: "{n} жогорку технологиялар институту", ru: "Институт высоких технологий {n}", tg: "Донишкадаи технологияҳои олии {n}", ar: "معهد {n} للتكنولوجيا العالية" },
+    voc: { en: "{n} Vocational School", tk: "{n} hünär ýokary mekdebi", uz: "{n} kasb oliy maktabi", kk: "{n} кәсіптік жоғары мектебі", ky: "{n} кесиптик жогорку мектеби", ru: "Профессиональная высшая школа {n}", tg: "Мактаби олии касбии {n}", ar: "المدرسة المهنية العليا {n}" }
+  };
+  var RX = /^(.*?)\s+(Üniversitesi|Yüksek Teknoloji Enstitüsü|Meslek Yüksekokulu)(-.+)?$/;
+  function letters(str, lang) {
+    if (lang === "en") return str;
+    return str.replace(/[A-Za-zÇĞİIÖŞÜçğıiöşüÂÎÛâîû]+/g, function (w) {
       switch (lang) {
         case "tk": return latin(w, TK);
         case "uz": return latin(w, UZ);
@@ -62,6 +68,16 @@
         default: return w;
       }
     });
+  }
+  function conv(name, lang) {
+    if (!name || lang === "tr" || !lang) return name;
+    var k = lang + "|" + name; if (CACHE[k]) return CACHE[k];
+    var m = name.match(RX), r;
+    if (m) {
+      var kind = m[2] === "Üniversitesi" ? "uni" : m[2] === "Meslek Yüksekokulu" ? "voc" : "ins";
+      var tpl = KIND[kind][lang] || "{n} " + m[2];
+      r = tpl.replace("{n}", letters(m[1], lang)) + (m[3] ? letters(m[3], lang) : "");
+    } else r = letters(name, lang);
     return (CACHE[k] = r);
   }
   // u: üniversite nesnesi ya da ad
