@@ -61,18 +61,20 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 /* ---------- ALAN ŞERİDİ ---------- */
 .pp-cbarw{position:relative;z-index:2;margin-top:-24px}
 .pp-cbarin{display:flex;align-items:center;gap:8px}
-.pp-cbar{display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:6px 2px 10px;flex:1;scroll-snap-type:x proximity}
+.pp-cbarin{flex-direction:column;align-items:stretch}
+.pp-cbar{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 4px}
 .pp-cbar::-webkit-scrollbar{display:none}
-.pp-cat{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;min-height:64px;border:1px solid var(--pline);border-radius:14px;background:#fff;box-shadow:var(--psh);font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pp-cat[hidden]{display:none}
+.pp-cat{flex:0 1 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;min-height:64px;border:1px solid var(--pline);border-radius:14px;background:#fff;box-shadow:var(--psh);font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 [dir=rtl] .pp-cat{padding:10px 10px 10px 16px}
-.pp-cat .pp-ic{width:40px;height:40px;border-radius:12px;background:var(--gl)}
-.pp-cat .pp-ic svg{width:22px;height:22px;stroke:var(--g)}
-.pp-cat .pp-ic svg .a{stroke:var(--gold-dk)}
+.pp-cat .pp-ic,.pp-career .pp-ic,.pp-cphead .pp-ic{width:34px;height:34px;border-radius:0;background:none;box-shadow:none}
+.pp-cat .pp-ic svg,.pp-career .pp-ic svg,.pp-cphead .pp-ic svg{width:30px;height:30px;stroke:var(--g-dk);stroke-width:1.9}
+.pp-cat .pp-ic svg .a,.pp-career .pp-ic svg .a,.pp-cphead .pp-ic svg .a{stroke:var(--g-dk)}
 .pp-cat:hover{border-color:#B9D3C4;transform:translateY(-1px)}
 .pp-cat.on{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 8px 22px rgba(0,107,69,.28)}
-.pp-cat.on .pp-ic{background:rgba(255,255,255,.14)}.pp-cat.on .pp-ic svg{stroke:#fff}.pp-cat.on .pp-ic svg .a{stroke:var(--gold-lt)}
+.pp-cat.on .pp-ic{background:none}.pp-cat.on .pp-ic svg,.pp-cat.on .pp-ic svg .a{stroke:#fff}
 .pp-ctx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.pp-ctx b{font:700 14.5px/1.25 var(--pfh);max-width:180px}
+.pp-ctx b{font:700 14.5px/1.25 var(--pfh);max-width:240px}
 .pp-cn{color:var(--mut);font-size:12.5px;font-weight:500}
 .pp-cat.on .pp-cn{color:rgba(255,255,255,.82)}
 .pp-cnav{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--pline);border-radius:50%;background:#fff;box-shadow:var(--psh);cursor:pointer;color:var(--g)}
@@ -102,7 +104,7 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 .pp-chk{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14.5px;cursor:pointer;min-height:36px}
 .pp-chk input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--g);cursor:pointer}
 .pp-cl{flex:1;min-width:0}
-.pp-chk small.pp-cn{flex:none;font-size:12.5px;color:var(--mut);background:var(--alt);border-radius:999px;padding:1px 8px}
+.pp-chk small.pp-cn{flex:0 0 auto;max-width:52%;font-size:12px;line-height:1.3;color:var(--mut);background:var(--alt);border-radius:10px;padding:2px 8px;text-align:center;white-space:normal}
 .pp-chk.dim{color:#9AA8A0}
 .pp-fsel2{display:flex;flex-direction:column;gap:12px}
 .pp-f{display:flex;flex-direction:column;gap:6px;font:700 15px var(--pfh)}
@@ -149,9 +151,9 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 .pp-covcat{position:absolute;inset-inline-start:14px;bottom:12px;max-width:calc(100% - 28px);padding:4px 10px;border-radius:999px;background:rgba(0,48,31,.45);backdrop-filter:blur(4px);color:#fff;font:600 12px/1.3 var(--pfb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-cbody{display:flex;flex-direction:column;gap:8px;padding:16px 18px 16px;flex:1}
 .pp-ttl{display:flex;align-items:flex-start;gap:10px}
-.pp-tic{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-top:1px;border-radius:10px;background:var(--gl)}
-.pp-tic svg{width:20px;height:20px;fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pp-tic svg .a{stroke:var(--gold-dk)}
+.pp-tic{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:-2px}
+.pp-tic svg{width:34px;height:34px;fill:none;stroke:var(--g-dk);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pp-tic svg .a{stroke:var(--g-dk)}
 .pp-card h3{margin:2px 0 0;font-size:17.5px;line-height:1.3}
 .pp-card h3 a{color:var(--ink);text-decoration:none}
 .pp-card h3 a::after{content:"";position:absolute;inset:0;z-index:0}
@@ -170,7 +172,7 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 .pp-cact i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 [dir=rtl] .pp-cact i svg{transform:scaleX(-1)}
 .pp-cact .btn span{white-space:nowrap}
-@container (max-width:330px){.pp-cact{grid-template-columns:1fr}.pp-cact .btn{min-height:42px}}
+@container (max-width:420px){.pp-cact{grid-template-columns:1fr}.pp-cact .btn{min-height:42px}}
 .pp-b1{background:var(--g);color:#fff}
 .pp-b1:hover{background:var(--g-dk)}
 .pp-b2{background:#fff;color:var(--g);box-shadow:inset 0 0 0 1.5px #B9D3C4}
@@ -201,15 +203,13 @@ html[lang=ar] .pp h1,html[lang=ar] .pp h2,html[lang=ar] .pp h3{letter-spacing:0}
 /* ---------- MESLEK ---------- */
 .pp-careers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .pp-career{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--pline);border-radius:14px;background:#fff;font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s;min-height:64px}
-.pp-career .pp-ic{width:40px;height:40px;border-radius:12px;background:var(--gl)}
-.pp-career .pp-ic svg{width:21px;height:21px;stroke:var(--g)}.pp-career .pp-ic svg .a{stroke:var(--gold-dk)}
+
 .pp-career .pp-ctx b{max-width:none;font-size:15px}
 .pp-career .pp-ctx small{color:var(--mut);font-size:12.5px;line-height:1.35}
 .pp-career:hover{border-color:var(--g);box-shadow:var(--psh)}
 .pp-career.on{border-color:var(--g);background:var(--gl);box-shadow:inset 0 0 0 1px var(--g)}
 .pp-cpanel{margin:0 0 16px;padding:18px 20px;border-radius:var(--pr);background:#fff;border:1.5px solid var(--g);box-shadow:var(--psh)}
 .pp-cphead{display:flex;align-items:center;gap:12px}
-.pp-cphead .pp-ic{background:var(--gl)}.pp-cphead .pp-ic svg{stroke:var(--g)}.pp-cphead .pp-ic svg .a{stroke:var(--gold-dk)}
 .pp-cphead h3{margin:0;font-size:20px}
 .pp-eyebrow{display:block;font:700 12px var(--pfb);letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
 html[lang=ar] .pp-eyebrow{letter-spacing:0}
@@ -376,3 +376,8 @@ body.pp-fopen .fab{display:none}
   body.pp-tray-on .fab{bottom:118px}
 }
 @media (prefers-reduced-motion:reduce){.pp-card,.pp-cat,.pp-filters,.pp-fav,.pp-cbar{transition:none;scroll-behavior:auto}}
+
+/* alan şeridi: "tüm alanlar" düğmesi */
+.pp-cmore{align-self:flex-start;margin-top:6px;border:0;background:none;color:var(--g);font:700 14px var(--pfh);cursor:pointer;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
+.pp-cmore[hidden]{display:none}
+@media (max-width:640px){.pp-cbar{gap:8px}.pp-cat{flex:1 1 calc(50% - 8px);min-width:0}.pp-ctx b{max-width:none}}

@@ -187,6 +187,9 @@
   // v2 (profesyonel iyileştirme)
   var S2 = {
  "tr": {
+  "pp_wait_s": "Veri yok",
+  "pp_cats_more": "Tüm alanları göster (+{n})",
+  "pp_cats_less": "Daha az göster",
   "pp_kick": "Hayalindeki gelecek",
   "pp_stat_f": "eğitim alanı",
   "pp_prev": "Önceki alanlar",
@@ -219,6 +222,9 @@
   "pp_all": "Tüm eğitim alanları"
  },
  "en": {
+  "pp_wait_s": "No data",
+  "pp_cats_more": "Show all fields (+{n})",
+  "pp_cats_less": "Show less",
   "pp_kick": "Your dream future",
   "pp_stat_f": "fields of study",
   "pp_prev": "Previous fields",
@@ -251,6 +257,9 @@
   "pp_all": "All fields of study"
  },
  "ru": {
+  "pp_wait_s": "Нет данных",
+  "pp_cats_more": "Все направления (+{n})",
+  "pp_cats_less": "Свернуть",
   "pp_kick": "Будущее твоей мечты",
   "pp_stat_f": "направлений",
   "pp_prev": "Предыдущие направления",
@@ -283,6 +292,9 @@
   "pp_all": "Все направления"
  },
  "tk": {
+  "pp_wait_s": "Maglumat ýok",
+  "pp_cats_more": "Ähli ugurlary görkez (+{n})",
+  "pp_cats_less": "Azrak görkez",
   "pp_kick": "Arzuwyňdaky geljek",
   "pp_stat_f": "okuw ugry",
   "pp_prev": "Öňki ugurlar",
@@ -316,6 +328,9 @@
   "pp_stat_p": "maksatnama"
  },
  "ar": {
+  "pp_wait_s": "لا بيانات",
+  "pp_cats_more": "عرض كل المجالات (+{n})",
+  "pp_cats_less": "عرض أقل",
   "pp_kick": "مستقبل أحلامك",
   "pp_stat_f": "مجال دراسي",
   "pp_prev": "المجالات السابقة",
