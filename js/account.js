@@ -33,7 +33,7 @@
     var k = { bad_login: 1, locked: 1, weak: 1, exists: 1, bad_phone: 1, bad_email: 1, bad_name: 1, bad_old: 1, net: 1, busy: 1, not_found: "acc_link_nf", taken: "acc_link_taken", fg_imo: "acc_fg_imo", use_email: "acc_use_email" }[e];
     return t(typeof k === "string" ? k : k ? "acc_e_" + e : "acc_e_gen");
   }
-  function myList() { var D = window.BB_MY && window.BB_MY.data ? window.BB_MY.data() : {}; return { fav: (D.fav || []).slice(0, 200), later: (D.later || []).slice(0, 200), cmp: (D.cmp || []).slice(0, 3) }; }
+  function myList() { var D = window.BB_MY && window.BB_MY.data ? window.BB_MY.data() : {}; return { fav: (D.fav || []).slice(0, 200), later: (D.later || []).slice(0, 200), cmp: (D.cmp || []).slice(0, 3), pfav: (D.pfav || []).slice(0, 200), pcmp: (D.pcmp || []).slice(0, 3) }; }
   function profileOf(uid, doc, fallback) {
     doc = doc || {}; fallback = fallback || {};
     return { id: shortId(uid), name: doc.name || fallback.name || "", phone: doc.phone || fallback.phone || "", email: doc.email || fallback.email || "" };
@@ -95,7 +95,8 @@
     },
     saveList: function (list) {
       if (!token) return Promise.resolve();
-      var l = { fav: (list.fav || []).slice(0, 200), later: (list.later || []).slice(0, 200), cmp: (list.cmp || []).slice(0, 3) };
+      var l = { fav: (list.fav || []).slice(0, 200), later: (list.later || []).slice(0, 200), cmp: (list.cmp || []).slice(0, 3),
+        pfav: (list.pfav || []).slice(0, 200), pcmp: (list.pcmp || []).slice(0, 3) };
       return FB.set("students/" + token, { list: l, updated: new Date() }, ["list", "updated"]).catch(function () {});
     },
     linkApp: function () { return Promise.reject("not_found"); },

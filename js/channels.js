@@ -174,6 +174,7 @@
       t("px_m_uni") + ": " + (d.uni ? d.uni.name + " (" + d.uni.city + ")" : dash),
       t("px_m_dep") + ": " + (d.dep || (d.depSet ? t("px_dep_any") : dash)),
       t("px_m_lvl") + ": " + (d.lvl ? t(LV[d.lvl]) : dash),
+      d.dep && d.lng ? t("px_m_lng") + ": " + t(d.lng === "en" ? "pp_lng_en" : "pp_lng_tr") : "",
       t("px_m_year") + ": " + (d.year || dash),
       "",
       t("px_m_want"),
@@ -181,7 +182,7 @@
       "• " + t(pr ? "px_m_q2p" : "px_m_q2"),
       "• " + t("px_m_q3"),
       d.name ? "\n" + t("px_m_name") + ": " + d.name : ""
-    ].join("\n").trim();
+    ].filter(function (x, i) { return x !== "" || i === 2 || i === 8; }).join("\n").trim();
   }
   function subject(d) { return t("px_subject", { u: d.uni ? d.uni.name : "" }) + (d.year ? " (" + d.year + ")" : ""); }
 
@@ -195,6 +196,9 @@
     C = window.BB_CONFIG || {};
     var CH = channels(), PN = window.BB_PROG_NAMES || [], U = (window.BB_UNIVERSITIES || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name, "tr"); });
     var u = u0 || null;
+    // Programlar sayfasından: yalnızca bu programı sunan üniversiteler listelenir, bölüm ve seviye hazır seçilir
+    var PROG = opts.prog || "", PLV = opts.level || "", PLNG = opts.lang || "";
+    if (opts.unis && opts.unis.length) U = U.filter(function (x) { return opts.unis.indexOf(x.id) > -1 || (u && x.id === u.id); });
     if (dlg) dlg.remove();
     dlg = el("div", "px-ov"); dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true");
     var box = el("div", "px-box"); dlg.appendChild(box);
@@ -222,7 +226,8 @@
       var lv = ls.value; ls.innerHTML = ""; ls.appendChild(new Option(u ? t("px_lvl_ph") : t("px_pick_uni_first"), ""));
       ((u && u.levels && u.levels.length) ? u.levels : []).forEach(function (l) { if (LV[l]) ls.appendChild(new Option(t(LV[l]), l)); });
       ls.disabled = !u; if (lv && [].some.call(ls.options, function (o) { return o.value === lv; })) ls.value = lv;
-      if (opts.level) { ls.value = opts.level; opts.level = null; }
+      if (opts.level && u) { ls.value = opts.level; opts.level = null; }
+      else if (PLV && u && !ls.value && [].some.call(ls.options, function (o) { return o.value === PLV; })) ls.value = PLV;
     }
     function fillDeps() {
       var lvl = ls.value, grad = lvl === "master" || lvl === "phd";
@@ -237,6 +242,11 @@
       }
       ds.disabled = !u || !lvl; if (pv && [].some.call(ds.options, function (o) { return o.value === pv; })) ds.value = pv;
       if (opts.dep) { ds.value = opts.dep; opts.dep = null; }
+      else if (PROG && u && lvl && !grad && !ds.value) {
+        var want = PLNG === "en" ? [PROG + " (EN)", PROG] : [PROG, PROG + " (EN)"];
+        for (var wi = 0; wi < want.length; wi++) if ([].some.call(ds.options, function (o) { return o.value === want[wi]; })) { ds.value = want[wi]; break; }
+      }
+      else if (PROG && grad && !dt.value) dt.value = PROG;
     }
     g.appendChild(lab("px_uni", us, "wide", true));
     g.appendChild(lab("px_lvl", ls, null, true));
@@ -252,7 +262,7 @@
     var ta = el("textarea", "px-msg"); ta.rows = 9;
     var edited = false; ta.addEventListener("input", function () { edited = true; });
     function depVal() { return dt.hidden ? ds.value : (dt.value.trim() || ""); }
-    function data() { var dv = depVal(); return { uni: u, dep: dv === "?" ? "" : dv, depSet: !!dv, lvl: ls.value, year: ys.value, name: nm.value.trim() }; }
+    function data() { var dv = depVal(); return { uni: u, dep: dv === "?" ? "" : dv, depSet: !!dv, lng: dv && dv !== "?" ? (/ \(EN\)$/.test(dv) ? "en" : (dt.hidden ? "tr" : PLNG)) : "", lvl: ls.value, year: ys.value, name: nm.value.trim() }; }
     function refresh() { if (!edited) ta.value = buildMsg(data()); validate(false); pnote(); }
     us.addEventListener("change", function () { u = U.filter(function (z) { return z.id === us.value; })[0] || null; fillLevels(); fillDeps(); edited = false; refresh(); });
     ls.addEventListener("change", function () { fillDeps(); edited = false; refresh(); });

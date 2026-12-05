@@ -18,8 +18,10 @@ service cloud.firestore {
     function str(v, n) { return v is string && v.size() <= n; }
     function optStr(d, k, n) { return !(k in d) || str(d[k], n); }
     function listOk(l) {
-      return l is map && l.keys().hasOnly(['fav', 'later', 'cmp'])
+      return l is map && l.keys().hasOnly(['fav', 'later', 'cmp', 'pfav', 'pcmp'])
         && (!('fav' in l) || (l.fav is list && l.fav.size() <= 200))
+        && (!('pfav' in l) || (l.pfav is list && l.pfav.size() <= 200))
+        && (!('pcmp' in l) || (l.pcmp is list && l.pcmp.size() <= 3))
         && (!('later' in l) || (l.later is list && l.later.size() <= 200))
         && (!('cmp' in l) || (l.cmp is list && l.cmp.size() <= 3));
     }
@@ -91,6 +93,19 @@ service cloud.firestore {
               || (isAdmin() && request.resource.data.from == 'admin'));
         allow update, delete: if false;
       }
+    }
+
+    // Eğitim programları: yönetimin eklediği/düzenlediği program bilgileri (herkes okur, yalnızca yönetici yazar).
+    // Fiyat BURADA TUTULMAZ; yalnızca genel ücret/burs açıklaması ve kaynak bilgisi.
+    match /programs/{pid} {
+      allow get, list: if true;
+      allow create, update: if isAdmin() && pid.matches('^[a-z0-9-]{2,80}$') && request.resource.data.size() <= 40;
+      allow delete: if isAdmin();
+    }
+    match /progcats/{cid} {
+      allow get, list: if true;
+      allow create, update: if isAdmin() && cid.matches('^[a-z0-9-]{2,40}$') && request.resource.data.size() <= 20;
+      allow delete: if isAdmin();
     }
 
     match /agents/{id} {

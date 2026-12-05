@@ -7,8 +7,8 @@
   var lang = function () { return document.documentElement.lang || "tk"; };
 
   // ---------------- ROUTER ----------------
-  var PAGES = ["home", "universities", "programs", "scholarships", "guide", "life", "about", "matcher", "apply", "track", "agent", "contact", "news", "uni", "compare", "my", "account", "chat", "support"];
-  var ALIAS = { login: "account", giris: "account", destek: "support", help: "support", komek: "support", sohbet: "chat", hat: "chat", soz: "chat", how: "guide", docs: "guide", faq: "guide", cost: "life", services: "life" };
+  var PAGES = ["home", "universities", "programs", "scholarships", "guide", "life", "about", "matcher", "apply", "track", "agent", "contact", "news", "uni", "compare", "my", "account", "chat", "support", "program", "pcompare"];
+  var ALIAS = { login: "account", giris: "account", destek: "support", help: "support", komek: "support", sohbet: "chat", hat: "chat", soz: "chat", programlar: "programs", bolumler: "programs", hunarler: "programs", program: "program", how: "guide", docs: "guide", faq: "guide", cost: "life", services: "life" };
   function parse() {
     var h = (location.hash || "").replace(/^#\/?/, "").split(/[?#]/)[0];
     var parts = h.split("/");
@@ -24,7 +24,7 @@
     });
     var ha = document.getElementById("hdAcc"); if (ha) ha.classList.toggle("on", page === "account");
     $$("#nav a").forEach(function (a) {
-      var on = a.getAttribute("href") === "#/" + (page === "home" ? "" : (page === "uni" || page === "compare") ? "universities" : page); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      var on = a.getAttribute("href") === "#/" + (page === "home" ? "" : (page === "uni" || page === "compare") ? "universities" : (page === "program" || page === "pcompare") ? "programs" : page); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     document.body.setAttribute("data-route", page);
     window.scrollTo(0, 0);

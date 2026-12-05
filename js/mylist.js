@@ -28,7 +28,8 @@
         sys: SYS.indexOf(a.sys) > -1 ? a.sys : "", sysNote: String(a.sysNote || "").slice(0, 500), sysT: Number(a.sysT) || 0
       };
     });
-    return { v: 1, fav: uniq(arr(d.fav)).slice(0, 200), later: uniq(arr(d.later)).slice(0, 200), cmp: uniq(arr(d.cmp)).slice(0, 3), apps: apps, t: Number(d.t) || 0 };
+    return { v: 1, fav: uniq(arr(d.fav)).slice(0, 200), later: uniq(arr(d.later)).slice(0, 200), cmp: uniq(arr(d.cmp)).slice(0, 3),
+      pfav: uniq(arr(d.pfav)).slice(0, 200), pcmp: uniq(arr(d.pcmp)).slice(0, 3), apps: apps, t: Number(d.t) || 0 };
   }
   function load() {
     var d = null; try { d = JSON.parse(sget(KEY) || "null"); } catch (e) { d = null; }
@@ -43,7 +44,7 @@
   var D = load();
   function save(silent) {
     D.t = Date.now();
-    sset(KEY, JSON.stringify({ v: 1, fav: D.fav, later: D.later, apps: D.apps, t: D.t }));
+    sset(KEY, JSON.stringify({ v: 1, fav: D.fav, later: D.later, pfav: D.pfav, pcmp: D.pcmp, apps: D.apps, t: D.t }));
     sset(OLD_FAV, JSON.stringify(D.fav)); sset(CMP, JSON.stringify(D.cmp));
     if (!silent) { document.dispatchEvent(new CustomEvent("bb:my")); cloudPush(); }
     badge();
@@ -51,7 +52,7 @@
   function has(list, id) { return D[list].indexOf(id) > -1; }
   function toggle(list, id, on) {
     var i = D[list].indexOf(id), want = on == null ? i < 0 : !!on;
-    if (want && i < 0) { if (list === "cmp" && D.cmp.length >= 3) return false; D[list].push(id); }
+    if (want && i < 0) { if ((list === "cmp" || list === "pcmp") && D[list].length >= 3) return false; D[list].push(id); }
     if (!want && i > -1) D[list].splice(i, 1);
     save(); return true;
   }
@@ -73,7 +74,8 @@
   function ACC() { return window.BB_ACC; }
   function merge(a, b) {   // iki listeyi birleştir (hiçbir şey kaybolmaz; başvuru kaydında en yenisi kalır)
     var apps = {}; [a.apps || {}, b.apps || {}].forEach(function (x) { Object.keys(x).forEach(function (id) { if (!apps[id] || (x[id].t || 0) > (apps[id].t || 0)) apps[id] = x[id]; }); });
-    return clean({ fav: uniq((a.fav || []).concat(b.fav || [])), later: uniq((a.later || []).concat(b.later || [])), cmp: uniq((a.cmp || []).concat(b.cmp || [])).slice(0, 3), apps: apps });
+    return clean({ fav: uniq((a.fav || []).concat(b.fav || [])), later: uniq((a.later || []).concat(b.later || [])), cmp: uniq((a.cmp || []).concat(b.cmp || [])).slice(0, 3),
+      pfav: uniq((a.pfav || []).concat(b.pfav || [])), pcmp: uniq((a.pcmp || []).concat(b.pcmp || [])).slice(0, 3), apps: apps });
   }
   function mergeRemote(list) {
     D = merge(D, list || {}); applying = true; save(true); applying = false; cloudPush(true);
@@ -82,7 +84,7 @@
   function cloudPush(now) {
     var A = ACC(); if (!A || !A.me() || applying) return;
     clearTimeout(pushT);
-    pushT = setTimeout(function () { A.saveList({ v: 1, fav: D.fav, later: D.later, cmp: D.cmp, apps: D.apps, t: D.t || Date.now() }); }, now ? 0 : 1500);
+    pushT = setTimeout(function () { A.saveList({ v: 1, fav: D.fav, later: D.later, cmp: D.cmp, pfav: D.pfav, pcmp: D.pcmp, apps: D.apps, t: D.t || Date.now() }); }, now ? 0 : 1500);
   }
   var account = {
     enabled: function () { var A = ACC(); return !!(A && A.on()); },
@@ -137,7 +139,7 @@
         var st = toCode(j.status);
         var changed = st !== a.sys || String(j.note || "") !== a.sysNote;
         a.sys = st; a.sysNote = String(j.note || "").slice(0, 500); a.sysT = Date.now();
-        if (changed) save(); else sset(KEY, JSON.stringify({ v: 1, fav: D.fav, later: D.later, apps: D.apps, t: D.t }));
+        if (changed) save(); else sset(KEY, JSON.stringify({ v: 1, fav: D.fav, later: D.later, pfav: D.pfav, pcmp: D.pcmp, apps: D.apps, t: D.t }));
         return { ok: true, changed: changed };
       }).catch(function () { return { err: "net" }; });
   }

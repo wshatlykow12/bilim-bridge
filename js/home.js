@@ -105,7 +105,7 @@
     health: "❤️‍🩹", vet: "🐾", aviation: "✈️", maritime: "⚓", tech: "🔧", pol: "🌐", edu: "📚", lang: "🗣️", media: "🎙️",
     art: "🎨", tour: "🍽️", sport: "⚽", sci: "🔬", agri: "🌾", social: "📜", theo: "🕌" };
   function renderPrograms() {
-    var box = $("#progGrid"); box.innerHTML = "";
+    var box = $("#progGrid"); if (!box) return; box.innerHTML = "";   // Programlar sayfası artık js/programs.js
     PROGS.forEach(function (p) {
       var n = U.filter(function (u) { return u.programs.indexOf(p) > -1; }).length;
       var a = el("a", "pg-card"); a.href = "#/universities";

@@ -120,6 +120,12 @@
     getAnon: function (path) {   // herkese açık belge (ör. telefon kaydı var mı?)
       return req(DOCS + "/" + path, { method: "GET" }).then(function (d) { return decFields(d.fields); }, function (e) { if (e === "nf") return null; throw e; });
     },
+    // herkese açık koleksiyon (ör. programs): giriş gerekmez
+    list: function (coll, size) {
+      return req(DOCS + "/" + coll + "?pageSize=" + (size || 300), { method: "GET" })
+        .then(function (d) { return (d.documents || []).map(function (x) { var o = decFields(x.fields); o._id = String(x.name).split("/").pop(); return o; }); });
+    },
+    del: function (path) { return authed("DELETE", DOCS + "/" + path); },
     // Firestore
     get: function (path) {
       return authed("GET", DOCS + "/" + path).then(function (d) { return decFields(d.fields); }, function (e) { if (e === "nf") return null; throw e; });
