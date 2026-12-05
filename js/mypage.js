@@ -21,7 +21,7 @@
   function row(u, list) {
     var r = el("div", "my-row");
     var a = el("a", "my-main"); a.href = "#/uni/" + u.id; a.appendChild(logo(u));
-    var tx = el("div"); tx.appendChild(el("b", null, u.name));
+    var tx = el("div"); tx.appendChild(el("b", null, (window.BB_uname ? window.BB_uname(u) : u.name)));
     tx.appendChild(el("small", null, "📍 " + u.city + " · " + t(u.type === "devlet" ? "ux_public_s" : "ux_private_s")));
     a.appendChild(tx); r.appendChild(a);
     var act = el("div", "my-act");
@@ -107,7 +107,7 @@
     var A = MY.account, box = el("div", "my-acc"), u = A.user();
     if (u) {
       box.classList.add("in");
-      box.appendChild(el("b", null, "✓ " + t("my_acc_in", { n: u.name })));
+      box.appendChild(el("b", null, "✓ " + t("my_acc_in", { n: (window.BB_uname ? window.BB_uname(u) : u.name) })));
       box.appendChild(el("p", null, t("my_in_d")));
       var r = el("div", "nv-act"), g = el("a", "btn btn-sm", "👤 " + t("acc_my")); g.href = "#/account"; r.appendChild(g);
       box.appendChild(r);

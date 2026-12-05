@@ -13,7 +13,7 @@
   function fillCalc() {
     var su = $("#cUni"), sc = $("#cCity"), uv = su.value, cv = sc.value;
     su.innerHTML = ""; su.appendChild(opt("", "— " + t("c_uni") + " —"));
-    U.forEach(function (u) { su.appendChild(opt(u.id, u.name)); });
+    U.forEach(function (u) { su.appendChild(opt(u.id, (window.BB_uname ? window.BB_uname(u) : u.name))); });
     su.value = uv;
     sc.innerHTML = "";
     Object.keys(K.cities).forEach(function (c) { sc.appendChild(opt(c, c)); });

@@ -17,7 +17,7 @@
     return NEWS.filter(function (n) { return filterUni === undefined || n.uni === filterUni; })
       .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   }
-  function uniName(id) { var u = U.filter(function (x) { return x.id === id; })[0]; return u ? u.name : ""; }
+  function uniName(id) { var u = U.filter(function (x) { return x.id === id; })[0]; return u ? (window.BB_uname ? window.BB_uname(u) : u.name) : ""; }
 
   function newsCard(n, showUni) {
     var a = el("a", "news-card"); var href = safeUrl(n.url);
@@ -142,7 +142,7 @@
     var back = el("a", "ud-back", (document.documentElement.dir === "rtl" ? "→ " : "← ") + t("nav_unis")); back.href = "#/universities"; left.appendChild(back);
     var h1 = el("h1", "ud-title");
     if (u.logo) { var lgi = el("img", "ud-logo"); lgi.src = u.logo; lgi.alt = ""; h1.appendChild(lgi); }
-    h1.appendChild(document.createTextNode(u.name)); left.appendChild(h1);
+    h1.appendChild(document.createTextNode((window.BB_uname ? window.BB_uname(u) : u.name))); if ((window.BB_uname ? window.BB_uname(u) : u.name) !== u.name) h1.title = u.name; left.appendChild(h1);
     left.appendChild(el("p", "meta", "📍 " + u.city + (u.campus ? " · " + u.campus : "") + " · " + t(u.type === "devlet" ? "type_devlet" : "type_vakif")));
     var tags = el("div", "tags");
     if (window.BB_isMyo && window.BB_isMyo(u)) tags.appendChild(el("span", "tag myo", "🎓 " + t("ux_myo")));

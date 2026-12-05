@@ -86,7 +86,7 @@
       (!st.rec || u.tmRecognized === true) && (!st.pay || u.tmPayment === true) &&
       (!st.photo || (u.photos && u.photos.length)) && (!st.fav || isFav(u.id)) &&
       (!st.sch || (st.sch === "any" ? hasSch(u) : schTypes(u).indexOf(st.sch) > -1)) &&
-      (skipProg || !q || lc(u.name + " " + u.city).indexOf(q) > -1 || (q.length > 2 && progText(u).indexOf(q) > -1));
+      (skipProg || !q || lc(u.name + " " + (window.BB_uname ? window.BB_uname(u) : u.name) + " " + u.city).indexOf(q) > -1 || (q.length > 2 && progText(u).indexOf(q) > -1));
   }
   function stu(u) { return (u.facts && u.facts.students) ? Number(String(u.facts.students).replace(/\D/g, "")) : (u.students || 0); }
   function filtered() {
@@ -213,7 +213,7 @@
     lt.onclick = function () { MY.toggle("later", u.id); var on = MY.has("later", u.id); lt.classList.toggle("on", on); lt.title = t(on ? "my_later_rm" : "my_later_add"); lt.setAttribute("aria-label", lt.title); lt.setAttribute("aria-pressed", on); window.BB_toast(t(on ? "my_later_ok" : "my_later_rm_ok")); };
     c.appendChild(lt);
     var b = el("div", "ux-body");
-    var h = el("h3"); var hl = el("a", null, u.name); hl.href = "#/uni/" + u.id; h.appendChild(hl); b.appendChild(h);
+    var h = el("h3"); var hl = el("a", null, (window.BB_uname ? window.BB_uname(u) : u.name)); hl.href = "#/uni/" + u.id; h.appendChild(hl); b.appendChild(h);
     b.appendChild(el("div", "ux-city", "📍 " + u.city + (u.founded ? " · " + u.founded : "")));
     var tg = el("div", "tags");
     if (window.BB_isMyo && window.BB_isMyo(u)) tg.appendChild(el("span", "tag myo", "🎓 " + t("ux_myo")));
@@ -285,7 +285,7 @@
     tr.hidden = !cmp.length || route === "compare" || (route !== "universities" && route !== "uni");
     document.body.classList.toggle("cmp-on", !tr.hidden);
     cmp.forEach(function (id) {
-      var u = byId(id); var c = el("span", "cmp-chip"); c.appendChild(el("span", null, u.name)); c.title = u.name;
+      var u = byId(id); var c = el("span", "cmp-chip"); c.appendChild(el("span", null, (window.BB_uname ? window.BB_uname(u) : u.name))); c.title = u.name;
       var x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label", t("ux_cmp_remove") + ": " + u.name);
       x.onclick = function () { toggleCmp(id); syncCmpBoxes(); }; c.appendChild(x); box.appendChild(c);
     });
@@ -309,7 +309,7 @@
     var rows = [
       ["", function (u) { var d = el("div", "cmp-hd"); var a = el("a"); a.href = "#/uni/" + u.id; a.appendChild(media(u)); d.appendChild(a);
         var nm = el("div", "cmp-nm"); var lg = el("span", "ux-logo cmp-lg"); if (u.logo) { var li = el("img"); window.BB_fastImg(li, u.logo, window.BB_logoSm); li.alt = ""; lg.appendChild(li); lg.classList.add("img"); } else lg.textContent = initials(u.name); nm.appendChild(lg);
-        var h = el("a", "cmp-name", u.name); h.href = "#/uni/" + u.id; nm.appendChild(h); d.appendChild(nm);
+        var h = el("a", "cmp-name", (window.BB_uname ? window.BB_uname(u) : u.name)); h.href = "#/uni/" + u.id; nm.appendChild(h); d.appendChild(nm);
         var x = el("button", "reset", t("ux_cmp_remove")); x.type = "button"; x.onclick = function () { toggleCmp(u.id); syncCmpBoxes(); renderCompare(); }; d.appendChild(x); return d; }],
       ["c_city", function (u) { return u.city; }],
       ["f_type", function (u) { return t(u.type === "devlet" ? "ux_public_s" : "ux_private_s"); }],
@@ -350,8 +350,8 @@
     function norm(x) { return (x || "").toLocaleLowerCase("tr"); }
     inp.addEventListener("input", function () {
       res.innerHTML = ""; var q = norm(inp.value.trim()); if (q.length < 2) return;
-      U.filter(function (u) { return !inCmp(u.id) && (norm(u.name).indexOf(q) > -1 || norm(u.city).indexOf(q) > -1); }).slice(0, 8).forEach(function (u) {
-        var li = el("li"); var b = el("button", null, u.name + " · " + u.city); b.type = "button";
+      U.filter(function (u) { return !inCmp(u.id) && (norm(u.name).indexOf(q) > -1 || norm((window.BB_uname ? window.BB_uname(u) : u.name)).indexOf(q) > -1 || norm(u.city).indexOf(q) > -1); }).slice(0, 8).forEach(function (u) {
+        var li = el("li"); var b = el("button", null, (window.BB_uname ? window.BB_uname(u) : u.name) + " · " + u.city); b.type = "button";
         b.onclick = function () { if (toggleCmp(u.id)) { syncCmpBoxes(); done(); } }; li.appendChild(b); res.appendChild(li);
       });
       if (!res.children.length) res.appendChild(el("li", "none", t("ux_cmp_nores")));

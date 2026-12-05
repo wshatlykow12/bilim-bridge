@@ -58,7 +58,7 @@
     if (u.photo && u.photoCredit) { var cr = el("span", "pc-cred", "© " + u.photoCredit.author + " · " + u.photoCredit.license); m.title = cr.textContent; m.appendChild(cr); }
     a.appendChild(m);
     var b = el("div", "pc-body");
-    b.appendChild(el("h3", null, u.name));
+    b.appendChild(el("h3", null, (window.BB_uname ? window.BB_uname(u) : u.name)));
     b.appendChild(el("span", "pc-city", "📍 " + u.city));
     b.appendChild(el("span", "pc-more", t("u_more") + (document.documentElement.dir === "rtl" ? " ←" : " →")));
     a.appendChild(b);
@@ -125,7 +125,7 @@
     U.filter(function (u) { return u.curated && u.features && (u.features.indexOf("scholarship") > -1 || u.features.indexOf("lowFee") > -1); })
       .forEach(function (u) {
         var a = el("a", "sc-uni"); a.href = "#/uni/" + u.id;
-        a.appendChild(el("b", null, u.name));
+        a.appendChild(el("b", null, (window.BB_uname ? window.BB_uname(u) : u.name)));
         a.appendChild(el("span", null, t(u.features.indexOf("lowFee") > -1 ? "ft_lowFee" : "ft_scholarship")));
         box.appendChild(a);
       });

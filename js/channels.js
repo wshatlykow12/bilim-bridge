@@ -210,7 +210,7 @@
     var g = el("div", "px-grid");
     // 1) üniversite (zorunlu)
     var us = el("select"); us.required = true; us.appendChild(new Option(t("px_uni_ph"), ""));
-    U.forEach(function (x2) { us.appendChild(new Option(x2.name + " — " + x2.city, x2.id)); });
+    U.forEach(function (x2) { us.appendChild(new Option((window.BB_uname ? window.BB_uname(x2) : x2.name) + " — " + x2.city, x2.id)); });
     if (u) us.value = u.id;
     // 2) bölüm (zorunlu, "karar vermedim" seçilebilir)
     var ds = el("select"); ds.required = true;

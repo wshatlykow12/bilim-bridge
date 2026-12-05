@@ -59,7 +59,7 @@
       var s = $(id), v = s.value;
       s.innerHTML = ""; s.appendChild(opt("", t("none")));
       U.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "tr"); })
-        .forEach(function (u) { s.appendChild(opt(u.id, u.name + " — " + u.city)); });
+        .forEach(function (u) { s.appendChild(opt(u.id, (window.BB_uname ? window.BB_uname(u) : u.name) + " — " + u.city)); });
       s.appendChild(opt("other", t("p_other")));
       s.value = v;
     });
