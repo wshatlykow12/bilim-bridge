@@ -252,7 +252,9 @@
     "Pilotaj": { card: "assets/programs/pilotaj-card.webp", tall: "assets/programs/pilotaj.webp", full: true, w: 1376, h: 768 },
     "Veteriner": { card: "assets/programs/veteriner-card.webp", tall: "assets/programs/veteriner.webp", full: true, w: 1376, h: 768 },
     "Uçak Mühendisliği": { card: "assets/programs/ucak-muhendisligi-card.webp", tall: "assets/programs/ucak-muhendisligi.webp", full: true, w: 1376, h: 768 },
-    "Yapay Zeka Mühendisliği": { card: "assets/programs/yapay-zeka-card.webp", tall: "assets/programs/yapay-zeka.webp", full: true, w: 1376, h: 768 }
+    "Yapay Zeka Mühendisliği": { card: "assets/programs/yapay-zeka-card.webp", tall: "assets/programs/yapay-zeka.webp", full: true, w: 1376, h: 768 },
+    "Elektronik Teknolojisi": { card: "assets/programs/elektronik-teknolojisi-card.webp", tall: "assets/programs/elektronik-teknolojisi.webp", full: true, w: 1376, h: 768 },
+    "Sanat Tarihi": { card: "assets/programs/sanat-tarihi-card.webp", tall: "assets/programs/sanat-tarihi.webp", full: true, w: 1376, h: 768 }
   };
 
   // ---------- Standart öğrenim süreleri (YÖK — lisans 4 yıl, önlisans 2 yıl; aşağıdakiler hariç) ----------
