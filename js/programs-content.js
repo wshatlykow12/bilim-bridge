@@ -120,7 +120,10 @@
     "Mimarlık": { card: "assets/programs/mimarlik-card.webp?v=2", tall: "assets/programs/mimarlik.webp?v=2", full: true, w: 1672, h: 941 },
     "Bilgisayar Mühendisliği": { card: "assets/programs/bilgisayar-muhendisligi-card.webp", tall: "assets/programs/bilgisayar-muhendisligi.webp", full: true, w: 1672, h: 941 },
     "İşletme": { card: "assets/programs/isletme-card.webp", tall: "assets/programs/isletme.webp", full: true, w: 1672, h: 941 },
-    "Hemşirelik": { card: "assets/programs/hemsirelik-card.webp", tall: "assets/programs/hemsirelik.webp", full: true, w: 1672, h: 941 }
+    "Hemşirelik": { card: "assets/programs/hemsirelik-card.webp", tall: "assets/programs/hemsirelik.webp", full: true, w: 1672, h: 941 },
+    "Elektrik-Elektronik Mühendisliği": { card: "assets/programs/elektrik-elektronik-muhendisligi-card.webp", tall: "assets/programs/elektrik-elektronik-muhendisligi.webp", full: true, w: 1672, h: 941 },
+    "Bilgisayar Programcılığı": { card: "assets/programs/bilgisayar-programciligi-card.webp?v=2", tall: "assets/programs/bilgisayar-programciligi.webp?v=2", full: true, w: 1672, h: 941 },
+    "İlk ve Acil Yardım": { card: "assets/programs/ilk-ve-acil-yardim-card.webp", tall: "assets/programs/ilk-ve-acil-yardim.webp", full: true, w: 1672, h: 941 }
   };
 
   // ---------- Standart öğrenim süreleri (YÖK — lisans 4 yıl, önlisans 2 yıl; aşağıdakiler hariç) ----------
