@@ -118,7 +118,7 @@
     // full: kırpılmadan, fotoğrafın kendi oranıyla gösterilir (w/h)
     "Beslenme ve Diyetetik": { card: "assets/programs/beslenme-ve-diyetetik-card.webp?v=2", tall: "assets/programs/beslenme-ve-diyetetik.webp?v=2", full: true, w: 1672, h: 941 },
     "Mimarlık": { card: "assets/programs/mimarlik-card.webp?v=2", tall: "assets/programs/mimarlik.webp?v=2", full: true, w: 1672, h: 941 },
-    "Bilgisayar Programcılığı": { card: "assets/programs/bilgisayar-programciligi-card.webp", tall: "assets/programs/bilgisayar-programciligi.webp", full: true, w: 1672, h: 941 },
+    "Bilgisayar Mühendisliği": { card: "assets/programs/bilgisayar-muhendisligi-card.webp", tall: "assets/programs/bilgisayar-muhendisligi.webp", full: true, w: 1672, h: 941 },
     "İşletme": { card: "assets/programs/isletme-card.webp", tall: "assets/programs/isletme.webp", full: true, w: 1672, h: 941 },
     "Hemşirelik": { card: "assets/programs/hemsirelik-card.webp", tall: "assets/programs/hemsirelik.webp", full: true, w: 1672, h: 941 }
   };
