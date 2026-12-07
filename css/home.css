@@ -943,3 +943,9 @@ body.gate-on .fab{display:none}
 .ct-chat{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#e6f3ec;border-radius:16px;padding:14px 16px;margin:0 0 14px}
 .ct-chat p{margin:2px 0 0;color:#3e5247}
 @media (max-width:560px){.ct-chat{flex-direction:column;align-items:stretch}.ct-chat .btn{justify-content:center}}
+
+/* Mesleğe göre üniversite: renkli özel ikonlar (emoji yerine) */
+.cf-ic.cf-svg{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:14px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.cf-ic.cf-svg svg{width:46px;height:46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.cf-tile.on .cf-ic.cf-svg{box-shadow:0 0 0 2px #fff}
+.cf-tile.zero .cf-ic.cf-svg{filter:grayscale(.7);opacity:.6}

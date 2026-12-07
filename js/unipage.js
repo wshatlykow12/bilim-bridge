@@ -396,7 +396,7 @@
     CAREERS.forEach(function (c) {
       st.career = c[0]; var n = U.filter(function (u) { return baseMatch(u); }).length; st.career = save;
       var bt = el("button", "cf-tile" + (save === c[0] ? " on" : "") + (n ? "" : " zero")); bt.type = "button"; bt.setAttribute("aria-pressed", save === c[0]);
-      bt.appendChild(el("span", "cf-ic", c[1])); bt.appendChild(el("b", null, t("cf_" + c[0]))); bt.appendChild(el("small", null, t("cf_n", { n: n })));
+      bt.appendChild((window.BB_careerIcon && window.BB_careerIcon(c[0])) || el("span", "cf-ic", c[1])); bt.appendChild(el("b", null, t("cf_" + c[0]))); bt.appendChild(el("small", null, t("cf_n", { n: n })));
       bt.onclick = function () { st.career = st.career === c[0] ? "" : c[0]; st.tab = "unis"; st.page = 1; render(); var r = $("#resCount"); if (st.career && r) r.scrollIntoView({ behavior: "smooth", block: "start" }); };
       g.appendChild(bt);
     });
