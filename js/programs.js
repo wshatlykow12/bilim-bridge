@@ -11,6 +11,7 @@
   var CATS0 = window.BB_PCATS || [], RULES = window.BB_PCAT_RULES || [], FIX = window.BB_PCAT_FIX || {}, ALIAS = window.BB_PALIAS || {};
   var FEAT = window.BB_PFEAT || {}, PDUR = window.BB_PDUR || {};
   var CAREERS = window.BB_PCAREERS || [], PADM = window.BB_PADM || { adm: [], docs: [] };
+  var PCATX = window.BB_PCATX || {}, QUIZ = window.BB_PQUIZ || { interest: [] };
   var FULL_LANGS = ["tr", "tk", "ru", "en", "ar"];   // program bölümü bu dillerde tam çevrili
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var t = function (k, v) { return window.BB_t ? window.BB_t(k, v) : k; };
@@ -24,6 +25,7 @@
   function safeUrl(v) { return typeof v === "string" && /^https:\/\/[^\s"'<>]+$/i.test(v.trim()) ? v.trim() : ""; }
   function norm(s) { return String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim(); }
   function slug(s) { return norm(s).replace(/[^a-z0-9а-я]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "p"; }
+  function plist(o) { var v = o ? pick(o) : ""; return v ? String(v).split("|").map(function (x) { return x.trim(); }).filter(Boolean) : []; }
   function svg(d, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : "") + ">" + d + "</svg>"; }
   var IC = {   // arayüz ikonları (tek çizgi stili)
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -197,7 +199,7 @@
   function metaItem(ic, txt) { var li = el("li"); var s = el("span", "pp-mi"); s.innerHTML = svg(IC[ic]); li.appendChild(s); li.appendChild(el("span", null, txt)); return li; }
 
   // ---------------- liste durumu ↔ adres (#/programs?cat=it&lvl=bachelor,associate …) ----------------
-  var MULTI = ["lvl", "lng", "type", "dur", "sch"];
+  var MULTI = ["cats", "lvl", "lng", "dur", "fee", "type", "sch"];
   var KEYS = ["q", "cat", "city", "uni", "sort", "fav", "career", "view"].concat(MULTI);
   var st = {}, page = 1, PER = 24;
   function blank() { var o = { sort: "pop", view: "grid" }; MULTI.forEach(function (k) { o[k] = []; }); return o; }
@@ -214,6 +216,13 @@
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   function anyIn(obj, list) { for (var i = 0; i < list.length; i++) if (obj[list[i]]) return true; return false; }
+  // ücret düzeyi: kesin fiyat YOK. "low/high" üniversite türünden; f1–f3 yalnızca doğrulanmış feeFrom (USD/yıl) varsa
+  function feeOk(u, f) {
+    if (f === "low") return u.type === "devlet" || (u.features || []).indexOf("lowFee") > -1;
+    if (f === "high") return u.type === "vakif";
+    var v = Number(u.feeFrom); if (!(v > 0)) return false;
+    return f === "f1" ? v <= 3000 : f === "f2" ? v > 3000 && v <= 6000 : f === "f3" ? v > 6000 : false;
+  }
   function careerOf(k) { for (var i = 0; i < CAREERS.length; i++) if (CAREERS[i].k === k) return CAREERS[i]; return null; }
   function careerProgs(c) { return c.req.concat(c.rel).map(function (n) { return BY[slug(n)]; }).filter(Boolean); }
   function textMatch(p, q) {
@@ -233,10 +242,11 @@
     if (cr) cr.req.concat(cr.rel).forEach(function (n) { crSet[n] = 1; });
     var um = {}, cm = q ? cityMatch(q) : ""; uniMatches(q).forEach(function (u) { um[u.id] = 1; });
     var ulv = s.lvl.filter(function (l) { return l === "associate" || l === "bachelor"; }), glv = s.lvl.filter(function (l) { return l === "master" || l === "phd"; });
-    var uniLevel = !!(s.type.length || s.city || s.uni || ulv.length || s.lng.length);
+    var uniLevel = !!(s.type.length || s.fee.length || s.city || s.uni || ulv.length || s.lng.length);
     var out = [];
     P.forEach(function (p) {
       if (s.cat && p.cat !== s.cat) return;
+      if (s.cats.length && s.cats.indexOf(p.cat) < 0) return;
       if (s.fav && favs.indexOf(p.slug) < 0) return;
       if (cr && !crSet[p.name]) return;
       if (s.dur.length) {
@@ -249,12 +259,12 @@
       if (uniLevel) {
         es = p.unis.filter(function (e) {
           var u = e.u;
-          return (!s.type.length || s.type.indexOf(u.type) > -1) && (!s.city || u.city === s.city) && (!s.uni || u.id === s.uni)
+          return (!s.type.length || s.type.indexOf(u.type) > -1) && (!s.fee.length || s.fee.some(function (f) { return feeOk(u, f); })) && (!s.city || u.city === s.city) && (!s.uni || u.id === s.uni)
             && (!ulv.length || anyIn(e.lv, ulv) || (glv.length && anyIn(e.lv, glv))) && (!s.lng.length || anyIn(e.lg, s.lng));
         });
         if (!es.length) {
           // yalnızca dil seçiliyse ve program yöneticiden ek dil almışsa (üniversite bağı olmadan) yine göster
-          if (!(s.lng.length && !s.type.length && !s.city && !s.uni && !ulv.length && anyIn(p.lg, s.lng) && !p.unis.length)) return;
+          if (!(s.lng.length && !s.type.length && !s.fee.length && !s.city && !s.uni && !ulv.length && anyIn(p.lg, s.lng) && !p.unis.length)) return;
         }
       }
       if (glv.length && !ulv.length && !anyIn(p.lv, glv)) return;
@@ -302,6 +312,9 @@
     f.appendChild(sb);
     var sug = el("ul", "pp-sug"); sug.id = "ppSug"; sug.setAttribute("role", "listbox"); sug.hidden = true; f.appendChild(sug);
     hw.appendChild(f);
+    var qcta = el("button", "pp-qcta"); qcta.type = "button"; qcta.innerHTML = svg(IC.award); qcta.appendChild(el("span")).setAttribute("data-t", "pp_quiz_cta");
+    qcta.onclick = function () { var q = $("#ppQuizSec"); if (q) window.scrollTo({ top: q.getBoundingClientRect().top + window.pageYOffset - 84, behavior: "smooth" }); };
+    hw.appendChild(qcta);
     var stats = el("ul", "pp-stats"); stats.id = "ppStats"; hw.appendChild(stats);
     hero.appendChild(hw); root.appendChild(hero);
 
@@ -325,6 +338,9 @@
     fh.appendChild(rb);
     var fx = el("button", "pp-fx", "×"); fx.type = "button"; fx.setAttribute("data-ta", "px_close"); fx.onclick = function () { drawer(false); }; fh.appendChild(fx);
     fb.appendChild(fh);
+    var fsw = el("label", "pp-fsearch"); var fsi = el("span", "pp-sic"); fsi.innerHTML = svg(IC.search); fsw.appendChild(fsi);
+    var fq = el("input"); fq.type = "search"; fq.id = "ppfQ"; fq.autocomplete = "off"; fq.setAttribute("data-tp", "pp_fsearch"); fq.setAttribute("data-ta", "pp_fsearch"); fsw.appendChild(fq); fb.appendChild(fsw);
+    var fqT = 0; fq.addEventListener("input", function () { clearTimeout(fqT); fqT = setTimeout(function () { st.q = fq.value.trim(); st.uni = ""; page = 1; writeHash(); var hq = $("#ppQ"); if (hq) hq.value = st.q; renderList(true); }, 250); });
     var fbody = el("div", "pp-fbody"); fbody.id = "ppFBody"; fb.appendChild(fbody);
     var fa = el("button", "btn pp-fapply"); fa.type = "button"; fa.id = "ppFApply"; fa.innerHTML = svg(IC.filter); fa.appendChild(el("span"));
     fa.onclick = function () { drawer(false); scrollList(); }; fb.appendChild(fa);
@@ -346,6 +362,7 @@
     var act = el("div", "pp-active"); act.id = "ppActive"; main.appendChild(act);
     var cpan = el("div", "pp-cpanel"); cpan.id = "ppCPanel"; cpan.hidden = true; cpan.setAttribute("aria-live", "polite"); main.appendChild(cpan);
     var wn = el("div", "pp-wait"); wn.id = "ppWait"; wn.hidden = true; main.appendChild(wn);
+    var rec = el("div", "pp-recent"); rec.id = "ppRecent"; rec.hidden = true; main.appendChild(rec);
     var grid = el("div", "pp-grid"); grid.id = "ppGrid"; main.appendChild(grid);
     var more = el("button", "btn pp-more"); more.type = "button"; more.id = "ppMore"; more.hidden = true; more.onclick = function () { page++; renderGrid(true); }; main.appendChild(more);
     // GÜVEN ŞERİDİ
@@ -353,6 +370,11 @@
     var tw = el("div", "wrap"); var tr = el("div", "pp-trust"); tr.id = "ppTrust"; tw.appendChild(tr); ls.appendChild(tw);
     root.appendChild(ls);
     var back = el("div", "pp-fback"); back.id = "ppFBack"; back.onclick = function () { drawer(false); }; root.appendChild(back);
+
+    // SANA UYGUN BÖLÜMÜ BUL (test)
+    var qs = el("section", "pp-sec pp-quizsec"); qs.id = "ppQuizSec"; var qw = el("div", "wrap");
+    var qh = el("div", "pp-sechead"); qh.appendChild(el("h2")).setAttribute("data-t", "pp_quiz_t"); qh.appendChild(el("p", "pp-lead")).setAttribute("data-t", "pp_quiz_sub"); qw.appendChild(qh);
+    var qb = el("div", "pp-quiz"); qb.id = "ppQuiz"; qb.setAttribute("aria-live", "polite"); qw.appendChild(qb); qs.appendChild(qw); root.appendChild(qs);
 
     // MESLEĞE GÖRE PROGRAM
     var ks = el("section", "pp-sec pp-alt pp-carsec"); ks.id = "ppCareerSec"; var kw = el("div", "wrap");
@@ -438,10 +460,25 @@
       });
       d.appendChild(ul); box.appendChild(d);
     }
+    // 1) eğitim alanı (çoklu; üstteki alan şeridiyle birlikte çalışır)
+    var catOpts = CATS.filter(function (c) { return P.some(function (p) { return p.cat === c.k; }); }).map(function (c) { return [c.k, pick(c.n)]; });
+    if (open.cats == null && !st.cats.length) open.cats = false;
+    group("cats", "pp_field", catOpts);
+    // 2) düzey, dil, süre
     group("lvl", "pp_lvl", LVS.map(function (l) { var w = (l === "master" || l === "phd") && !anyGrad; return [l, t(LV[l]), w ? 0 : null, w ? t("pp_wait_s") : null]; }));
     group("lng", "pp_lng", [["tr", t("pp_lng_tr")], ["en", t("pp_lng_en")], ["other", t("pp_lng_other"), anyOther ? null : 0, anyOther ? null : t("pp_wait_s")]]);
+    group("dur", "pp_dur", [["2", t("pp_dur_n", { n: 2 })], ["4", t("pp_dur_n", { n: 4 })], ["5", t("pp_dur_n", { n: 5 })], ["6", t("pp_dur_n", { n: 6 })], ["other", t("pp_dur_other")]]);
+    // 3) ücret düzeyi — kesin fiyat gösterilmez; doğrulanmış ücret verisi eklendikçe aralıklar kendiliğinden açılır
+    var anyFee = U.some(function (u) { return Number(u.feeFrom) > 0; });
+    var feeOpts = [["low", t("pp_fee_low")], ["high", t("pp_fee_high")]];
+    if (anyFee) feeOpts = feeOpts.concat([["f1", t("pp_fee_r1")], ["f2", t("pp_fee_r2")], ["f3", t("pp_fee_r3")]]);
+    group("fee", "pp_fee", feeOpts);
+    var fgFee = box.querySelector('details[data-k="fee"]');
+    if (fgFee) { if (!anyFee) { var vr = el("p", "pp-fnote"); vr.appendChild(el("b", null, t("pp_fee_ver") + ": ")); vr.appendChild(document.createTextNode(t("pp_wait_s"))); fgFee.appendChild(vr); } fgFee.appendChild(el("p", "pp-fnote", "ⓘ " + t("pp_fee_note"))); }
+    // 4) burs, üniversite türü
+    group("sch", "pp_sch", [["yes", t("pp_sch_yes")], ["unv", t("pp_sch_unv")]]);
     group("type", "pp_type", [["devlet", t("pp_devlet")], ["vakif", t("pp_vakif")]]);
-    // şehir + üniversite (üniversiteye göre program arama)
+    // 5) şehir + üniversite (üniversiteye göre program arama)
     var sd = el("div", "pp-fg pp-fsel2");
     function sel(id, title, list, cur, onch) {
       var l = el("label", "pp-f"); l.appendChild(el("span", null, t(title)));
@@ -452,8 +489,6 @@
     var us = U.filter(function (u) { return (u.pl || []).length && (!st.city || u.city === st.city); }).sort(function (a, b) { return un(a).localeCompare(un(b), lang() === "tk" ? "tr" : lang()); });
     sel("ppfUni", "pp_uni", [["", t("pp_all_unis") + " (" + us.length + ")"]].concat(us.map(function (u) { return [u.id, un(u)]; })), st.uni, function (v) { st.uni = v; page = 1; writeHash(); renderList(true); });
     box.appendChild(sd);
-    group("dur", "pp_dur", [["2", t("pp_dur_n", { n: 2 })], ["4", t("pp_dur_n", { n: 4 })], ["5", t("pp_dur_n", { n: 5 })], ["6", t("pp_dur_n", { n: 6 })], ["other", t("pp_dur_other")]]);
-    group("sch", "pp_sch", [["yes", t("pp_sch_yes")], ["unv", t("pp_sch_unv")]]);
     var fv = el("label", "pp-chk pp-favf"); var fvi = el("input"); fvi.type = "checkbox"; fvi.id = "ppfFav"; fvi.checked = !!st.fav;
     fvi.onchange = function () { st.fav = fvi.checked ? "1" : ""; page = 1; writeHash(); renderList(true); };
     fv.appendChild(fvi); var fvs = el("span", "pp-cl"); fvs.appendChild(document.createTextNode(t("pp_fav_only") + " ")); var fvn = el("b"); fvn.id = "ppFavN"; fvs.appendChild(fvn); fv.appendChild(fvs);
@@ -463,6 +498,7 @@
   }
   function sync() {
     var qi = $("#ppQ"); if (qi && document.activeElement !== qi) qi.value = st.q || "";
+    var fq = $("#ppfQ"); if (fq && document.activeElement !== fq) fq.value = st.q || "";
     var cs = $("#ppSCat"); if (cs) { cs.innerHTML = ""; cs.appendChild(opt("", t("pp_all"))); CATS.forEach(function (c) { if (P.some(function (p) { return p.cat === c.k; })) cs.appendChild(opt(c.k, pick(c.n))); }); cs.value = st.cat || ""; }
     var ss = $("#ppfSort"); if (ss) { ss.innerHTML = ""; [["pop", t("pp_sort_pop")], ["az", t("pp_sort_az")], ["dur", t("pp_sort_dur")]].forEach(function (x) { ss.appendChild(opt(x[0], x[1])); }); ss.value = st.sort || "pop"; }
     paintView(); writeHash();
@@ -592,7 +628,7 @@
     if (st.career) { var c = careerOf(st.career); if (c) tag(t("pp_job") + ": " + pick(c.job), function () { st.career = ""; renderCareers(); }); }
     if (st.city) tag(st.city, function () { st.city = ""; });
     if (st.uni && UBY[st.uni]) tag(un(UBY[st.uni]), function () { st.uni = ""; });
-    var lab = { lvl: function (v) { return t(LV[v]); }, lng: function (v) { return t("pp_lng_" + v); }, type: function (v) { return t(v === "devlet" ? "pp_devlet" : "pp_vakif"); }, dur: function (v) { return v === "other" ? t("pp_dur_other") : t("pp_dur_n", { n: v }); }, sch: function (v) { return t(v === "yes" ? "pp_sch_yes" : "pp_sch_unv"); } };
+    var lab = { cats: function (v) { return catName(v); }, fee: function (v) { return t({ low: "pp_fee_low", high: "pp_fee_high", f1: "pp_fee_r1", f2: "pp_fee_r2", f3: "pp_fee_r3" }[v] || v); }, lvl: function (v) { return t(LV[v]); }, lng: function (v) { return t("pp_lng_" + v); }, type: function (v) { return t(v === "devlet" ? "pp_devlet" : "pp_vakif"); }, dur: function (v) { return v === "other" ? t("pp_dur_other") : t("pp_dur_n", { n: v }); }, sch: function (v) { return t(v === "yes" ? "pp_sch_yes" : "pp_sch_unv"); } };
     MULTI.forEach(function (k) { st[k].forEach(function (v) { tag(lab[k](v), function () { st[k] = st[k].filter(function (x) { return x !== v; }); }); }); });
     if (st.fav) tag(t("pp_fav_only"), function () { st.fav = ""; });
     if (box.children.length > 1) { var r = el("button", "pp-tag clr", t("pp_reset")); r.type = "button"; r.onclick = function () { var v = st.view; st = blank(); st.view = v; page = 1; sync(); renderCareers(); renderList(); }; box.appendChild(r); }
@@ -614,6 +650,68 @@
     cmp.onclick = function (e) { var k = MY() ? MY().data().pcmp.filter(function (s) { return BY[s]; }).length : 0; if (k < 2) { e.preventDefault(); window.BB_toast && window.BB_toast(t("pp_cmp_need")); } };
     box.appendChild(cmp);
   }
+  // ---------------- küçük kart (benzer bölümler, test sonuçları, son bakılanlar) ----------------
+  function miniCard(p) {
+    var a = el("a", "pp-mini-c"); a.href = "#/program/" + p.slug;
+    var th = el("span", "pp-mth"), pim = (window.BB_PIMG || {})[p.name], img = safeUrl((p.ov || {}).img) || (pim && pim.card);
+    if (img) { var im = el("img"); im.src = img; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.width = 160; im.height = 90; th.appendChild(im); }
+    else { var c = CBY[p.cat] || CBY.other; th.innerHTML = svg(c ? c.i : ""); th.classList.add("art"); }
+    a.appendChild(th);
+    var tx = el("span", "pp-mtx"); tx.appendChild(el("b", null, nameOf(p))); tx.appendChild(el("small", null, catName(p.cat) + " · " + t("pp_unis_n", { n: p.n }))); a.appendChild(tx);
+    return a;
+  }
+  // ---------------- son bakılan bölümler (yalnızca bu tarayıcıda) ----------------
+  var RK = "bb_precent";
+  function recentGet() { try { var a = JSON.parse(sget(RK) || "[]"); return Array.isArray(a) ? a.filter(function (s) { return typeof s === "string" && BY[s]; }) : []; } catch (e) { return []; } }
+  function recentPush(s) { var a = recentGet().filter(function (x) { return x !== s; }); a.unshift(s); sset(RK, JSON.stringify(a.slice(0, 8))); }
+  function renderRecent() {
+    var box = $("#ppRecent"); if (!box) return; var a = recentGet(); box.innerHTML = ""; box.hidden = !a.length; if (!a.length) return;
+    var h = el("div", "pp-rhead"); h.appendChild(el("b", null, t("pp_recent")));
+    var c = el("button", "pp-rclr", t("pp_recent_clr")); c.type = "button"; c.onclick = function () { sset(RK, "[]"); renderRecent(); }; h.appendChild(c); box.appendChild(h);
+    var row = el("div", "pp-rrow"); a.forEach(function (s) { row.appendChild(miniCard(BY[s])); }); box.appendChild(row);
+  }
+  // ---------------- "Sana uygun bölümü bul" testi (sonuçlar gerçek veriden) ----------------
+  var qz = { i: 0, a: {} };
+  function quizState() {
+    var s = blank(), a = qz.a, it = (QUIZ.interest || []).filter(function (x) { return x[0] === a.interest; })[0];
+    if (it) s.cats = it[1].slice();
+    if (a.dur === "2") s.dur = ["2"]; else if (a.dur === "4") s.dur = ["4", "5", "6"];
+    if (a.lng === "tr" || a.lng === "en") s.lng = [a.lng];
+    if (a.type === "devlet" || a.type === "vakif") s.type = [a.type];
+    return s;
+  }
+  function renderQuiz() {
+    var box = $("#ppQuiz"); if (!box) return; box.innerHTML = "";
+    var Q = [
+      ["interest", "pp_q1", (QUIZ.interest || []).map(function (x) { return [x[0], t("pp_qa_" + x[0])]; })],
+      ["dur", "pp_q2", [["2", t("pp_qd_2")], ["4", t("pp_qd_4")], ["", t("pp_q_any")]]],
+      ["lng", "pp_q3", [["tr", t("pp_lng_tr")], ["en", t("pp_lng_en")], ["", t("pp_q_any")]]],
+      ["type", "pp_q4", [["devlet", t("pp_fee_low")], ["vakif", t("pp_fee_high")], ["", t("pp_q_any")]]]
+    ];
+    if (qz.i < Q.length) {
+      var q = Q[qz.i];
+      box.appendChild(el("p", "pp-qstep", t("pp_q_step", { i: qz.i + 1, n: Q.length })));
+      var bar = el("div", "pp-qbar"); var fill = el("i"); fill.style.width = ((qz.i) / Q.length * 100) + "%"; bar.appendChild(fill); box.appendChild(bar);
+      box.appendChild(el("h3", "pp-qh", t(q[1])));
+      var g = el("div", "pp-qopts" + (q[2].length > 4 ? " many" : ""));
+      q[2].forEach(function (o) {
+        var b = el("button", "pp-qopt" + (qz.a[q[0]] === o[0] ? " on" : ""), o[1]); b.type = "button";
+        b.onclick = function () { qz.a[q[0]] = o[0]; qz.i++; renderQuiz(); };
+        g.appendChild(b);
+      });
+      box.appendChild(g);
+      if (qz.i > 0) { var bk = el("button", "pp-qback", (document.documentElement.dir === "rtl" ? "→ " : "← ") + t("pp_q_back")); bk.type = "button"; bk.onclick = function () { qz.i--; renderQuiz(); }; box.appendChild(bk); }
+      return;
+    }
+    var s = quizState(), res = filtered(s).sort(function (a, b) { return b.n - a.n; });
+    box.appendChild(el("h3", "pp-qh", res.length ? t("pp_quiz_res", { n: res.length }) : t("pp_quiz_none")));
+    if (res.length) { var row = el("div", "pp-qres"); res.slice(0, 6).forEach(function (x) { row.appendChild(miniCard(x.p)); }); box.appendChild(row); }
+    var ac = el("div", "pp-qact");
+    if (res.length) { var all = el("button", "btn btn-gold", t("pp_quiz_all")); all.type = "button"; all.onclick = function () { var v = st.view; st = quizState(); st.view = v; page = 1; sync(); renderCareers(); renderList(); scrollList(); }; ac.appendChild(all); }
+    var ag = el("button", "btn pp-b2", t("pp_quiz_again")); ag.type = "button"; ag.onclick = function () { qz = { i: 0, a: {} }; renderQuiz(); }; ac.appendChild(ag);
+    var hp = el("button", "btn pp-b1", t("pp_quiz_help")); hp.type = "button"; hp.onclick = function () { priceFor(null); }; ac.appendChild(hp);
+    box.appendChild(ac);
+  }
   var LAST = [];
   function renderList(keepCats) {
     if (!$("#ppGrid")) return;
@@ -625,7 +723,7 @@
     var w = $("#ppWait"), glv = st.lvl.filter(function (l) { return l === "master" || l === "phd"; });
     w.hidden = !(glv.length && !LAST.length);
     if (!w.hidden) { w.innerHTML = ""; w.appendChild(el("b", null, t("pp_wait"))); w.appendChild(el("p", null, t("pp_wait_note"))); var pb = el("button", "btn btn-gold", t("pp_price_btn")); pb.type = "button"; pb.onclick = function () { priceFor(null, glv[0]); }; w.appendChild(pb); }
-    renderGrid(false); renderTrust();
+    renderGrid(false); renderTrust(); renderRecent();
     paintFav(); paintView(); tray();
   }
   function renderGrid(append) {
@@ -683,7 +781,8 @@
       var w0 = el("div", "wrap pp-nf"); w0.appendChild(el("h1", null, t("pp_not_found"))); var b0 = el("a", "btn", "← " + t("pp_back")); b0.href = "#/programs"; w0.appendChild(b0); root.appendChild(w0);
       document.title = t("pp_not_found") + " | Bilim Bridge"; return;
     }
-    var o = p.ov || {}, f = p.feat || {}, nm = nameOf(p);
+    var o = p.ov || {}, f = p.feat || {}, nm = nameOf(p), X = PCATX[p.cat] || PCATX.other || {};
+    recentPush(p.slug);
     document.title = t("pp_seo_t", { p: nm });
     var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", nm + " — " + t("pp_unis_n", { n: p.n }) + ", " + durText(p) + ", " + lgText(p.lg) + ". " + t("pp_free"));
     dUf = { q: "", city: "", type: "", lng: "", lvl: "", all: false };
@@ -700,7 +799,18 @@
     var acts = el("div", "pp-dact");
     var pb = el("button", "btn btn-gold", t("pp_price_btn")); pb.type = "button"; pb.onclick = function () { priceFor(p); }; acts.appendChild(pb);
     var fv = favBtn(p.slug); fv.classList.add("lg"); acts.appendChild(fv); acts.appendChild(cmpBtn(p.slug));
-    hw.appendChild(acts); hw.appendChild(el("p", "pp-free", "✓ " + t("pp_free")));
+    hw.appendChild(acts);
+    var sh = el("div", "pp-share"); sh.appendChild(el("span", "pp-shl", t("pp_share") + ":"));
+    var url = location.origin + location.pathname + "#/program/" + p.slug, msg = nm + " — Bilim Bridge";
+    function shareLink(cls, label, href) { var a = el("a", "pp-shb " + cls, label); a.href = href; a.target = "_blank"; a.rel = "noopener"; sh.appendChild(a); }
+    shareLink("wa", "WhatsApp", "https://wa.me/?text=" + encodeURIComponent(msg + " " + url));
+    shareLink("tg", "Telegram", "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(msg));
+    var cpb = el("button", "pp-shb cp", t("pp_copy")); cpb.type = "button";
+    cpb.onclick = function () { function ok() { window.BB_toast && window.BB_toast(t("pp_copied")); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () {}); else { var ta = el("textarea"); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); } };
+    sh.appendChild(cpb);
+    if (navigator.share) { var nb = el("button", "pp-shb ns", t("pp_share") + " (IMO…)"); nb.type = "button"; nb.onclick = function () { navigator.share({ title: msg, url: url }).catch(function () {}); }; sh.appendChild(nb); }
+    hw.appendChild(sh);
+    hw.appendChild(el("p", "pp-free", "✓ " + t("pp_free")));
     var pimg = (window.BB_PIMG || {})[p.name];
     if (pimg && pimg.tall) {   // görseli olan programlarda: solda bilgiler, sağda fotoğraf
       var grid = el("div", "pp-dgrid"), left = el("div", "pp-dleft");
@@ -712,7 +822,7 @@
     hd.appendChild(hw); root.appendChild(hd);
 
     var nav = el("nav", "pp-dnav"); nav.setAttribute("aria-label", nm); var nw = el("div", "wrap");
-    [["ppAbout", "pp_about"], ["ppAdm", "pp_adm_gen"], ["ppUnis", "pp_unis_t"], ["ppSch", "pp_sch_t"], ["ppCar", "pp_careers"]].forEach(function (x) {
+    [["ppAbout", "pp_about"], ["ppAdm", "pp_adm_gen"], ["ppUnis", "pp_unis_t"], ["ppSch", "pp_sch_t"], ["ppCar", "pp_careers"], ["ppSim", "pp_similar"]].forEach(function (x) {
       var a = el("a", null, t(x[1])); a.href = "#/program/" + p.slug + "/" + x[0]; a.onclick = function (e) { e.preventDefault(); jump(x[0]); }; nw.appendChild(a);
     });
     nav.appendChild(nw); root.appendChild(nav);
@@ -730,9 +840,9 @@
     b1.appendChild(el("p", "pp-small", "ⓘ " + t("pp_prep")));
     if (!p.lv.master && !p.lv.phd) b1.appendChild(el("p", "pp-small", "⏳ " + t("lv_master") + " / " + t("lv_phd") + ": " + t("pp_wait")));
     var content = pick(o.content); if (content) { b1.appendChild(el("h3", null, t("pp_content"))); b1.appendChild(el("p", null, content)); }
-    b1.appendChild(el("h3", null, t("pp_courses")));
     var courses = lines(o.courses); if (!courses.length && f.c) courses = pick(f.c) || [];
-    if (courses.length) { b1.appendChild(listBox(courses)); b1.appendChild(el("p", "pp-small", t("pp_courses_note"))); } else b1.appendChild(verifying());
+    if (courses.length) { b1.appendChild(el("h3", null, t("pp_courses"))); b1.appendChild(listBox(courses)); b1.appendChild(el("p", "pp-small", t("pp_courses_note"))); }
+    else { var tc = plist(X.c); b1.appendChild(el("h3", null, t(tc.length ? "pp_courses_typ" : "pp_courses"))); if (tc.length) { b1.appendChild(listBox(tc)); b1.appendChild(el("p", "pp-small", "ⓘ " + t("pp_courses_typ_note"))); } else b1.appendChild(verifying()); }
     body.appendChild(b1);
 
     // 2) kabul ve belgeler (genel ↔ üniversiteye özel ayrı)
@@ -812,10 +922,20 @@
     // 5) kariyer
     var b5 = block("ppCar", t("pp_careers"), "pp_general");
     var car = lines(o.careers); if (!car.length && f.k) car = pick(f.k) || [];
-    if (car.length) b5.appendChild(listBox(car)); else b5.appendChild(verifying());
+    var jobs = CAREERS.filter(function (c) { return c.req.indexOf(p.name) > -1 || c.rel.indexOf(p.name) > -1; });
+    if (jobs.length) {
+      b5.appendChild(el("h3", null, t("pp_car_jobs")));
+      var jw = el("div", "pp-jobs"); jobs.forEach(function (c) { var a = el("a", "pp-job" + (c.req.indexOf(p.name) > -1 ? " main" : ""), pick(c.job)); a.href = "#/programs?career=" + c.k; jw.appendChild(a); }); b5.appendChild(jw);
+    }
+    if (car.length) b5.appendChild(listBox(car));
+    else { var ta = plist(X.j); if (ta.length) { b5.appendChild(el("h3", null, t("pp_car_areas"))); b5.appendChild(listBox(ta)); } else if (!jobs.length) b5.appendChild(verifying()); }
     var lic = pick(o.licence) || pick(f.l);
     if (lic) { var n = el("div", "pp-note"); n.appendChild(el("b", null, "⚠ " + t("pp_imp") + ": ")); n.appendChild(document.createTextNode(lic)); b5.appendChild(n); }
     body.appendChild(b5);
+
+    // 6) benzer bölümler (aynı alan, en çok okutulanlar)
+    var sim = P.filter(function (q) { return q.cat === p.cat && q !== p; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
+    if (sim.length) { var b6 = block("ppSim", t("pp_similar")); var sr = el("div", "pp-qres"); sim.forEach(function (q) { sr.appendChild(miniCard(q)); }); b6.appendChild(sr); var more6 = el("a", null, catName(p.cat) + " →"); more6.href = "#/programs?cat=" + p.cat; b6.appendChild(more6); body.appendChild(b6); }
 
     // kaynak
     var src = el("footer", "pp-src");
@@ -838,7 +958,19 @@
     w.appendChild(el("h1", null, t("pp_cmp_t")));
     var list = MY() ? MY().data().pcmp.map(function (s) { return BY[s]; }).filter(Boolean) : [];
     document.title = t("pp_cmp_t") + " | Bilim Bridge";
-    if (list.length < 2) { w.appendChild(el("p", "pp-empty", list.length ? t("pp_cmp_need") : t("pp_cmp_empty"))); var b = el("a", "btn", t("pp_back")); b.href = "#/programs"; w.appendChild(b); root.appendChild(w); return; }
+    function picker() {
+      var bx = el("div", "pp-cmpadd"); var lb = el("label"); lb.appendChild(el("b", null, t("pp_cmp_add2") + " (" + list.length + "/3)"));
+      var inp = el("input"); inp.type = "search"; inp.setAttribute("list", "ppCmpDL"); inp.placeholder = t("pp_cmp_add_ph"); inp.setAttribute("aria-label", t("pp_cmp_add2")); lb.appendChild(inp); bx.appendChild(lb);
+      var dl = el("datalist"); dl.id = "ppCmpDL"; var map = {};
+      P.slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (p) { if (list.indexOf(p) > -1) return; var n = nameOf(p); if (map[n]) return; map[n] = p.slug; dl.appendChild(opt(n, catName(p.cat))); });
+      bx.appendChild(dl);
+      function pickIt() { var sl = map[inp.value.trim()]; if (sl && !inCmp(sl)) { toggleCmp(sl); renderCompare(); } }
+      inp.addEventListener("input", pickIt); inp.addEventListener("change", pickIt);
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); pickIt(); } });
+      return bx;
+    }
+    if (list.length < 2) { w.appendChild(el("p", "pp-empty", list.length ? t("pp_cmp_need") : t("pp_cmp_empty"))); if (MY()) w.appendChild(picker()); var b = el("a", "btn", t("pp_back")); b.href = "#/programs"; w.appendChild(b); root.appendChild(w); return; }
+    if (list.length < 3 && MY()) w.appendChild(picker());
     var sc = el("div", "pp-cmpwrap"); sc.setAttribute("tabindex", "0"); sc.setAttribute("role", "region"); sc.setAttribute("aria-label", t("pp_cmp_t"));
     var tb = el("table", "pp-cmp"); var th = el("thead"), tr0 = el("tr"); tr0.appendChild(el("th", null, ""));
     list.forEach(function (p) {
@@ -850,9 +982,10 @@
     var bd = el("tbody");
     function rowOf(label, fn) { var r = el("tr"); var h = el("th", null, t(label)); h.scope = "row"; r.appendChild(h); list.forEach(function (p) { var d = el("td"); var v = fn(p); if (typeof v === "string") d.textContent = v; else d.appendChild(v); r.appendChild(d); }); bd.appendChild(r); }
     function ulOr(arr) { return arr && arr.length ? listBox(arr) : verifying(); }
+    rowOf("pp_photo", function (p) { var pim = (window.BB_PIMG || {})[p.name], img = safeUrl((p.ov || {}).img) || (pim && pim.card); if (!img) { var sp = el("span", "pp-cmpart"); sp.innerHTML = svg((CBY[p.cat] || CBY.other || {}).i || ""); return sp; } var im = el("img", "pp-cmpimg"); im.src = img; im.alt = nameOf(p); im.loading = "lazy"; return im; });
     rowOf("pp_cat", function (p) { return catName(p.cat); });
     rowOf("pp_duration", durText); rowOf("pp_level", lvText); rowOf("pp_language", function (p) { return lgText(p.lg); });
-    rowOf("pp_courses", function (p) { var c = lines((p.ov || {}).courses); if (!c.length && p.feat) c = pick(p.feat.c) || []; return ulOr(c.slice(0, 8)); });
+    rowOf("pp_courses", function (p) { var c = lines((p.ov || {}).courses); if (!c.length && p.feat) c = pick(p.feat.c) || []; if (c.length) return ulOr(c.slice(0, 8)); var tc = plist((PCATX[p.cat] || {}).c); if (!tc.length) return verifying(); var d = el("div"); d.appendChild(listBox(tc)); d.appendChild(el("p", "pp-small", "ⓘ " + t("pp_courses_typ"))); return d; });
     rowOf("pp_unis_t", function (p) {
       var d = el("div"); d.appendChild(el("b", null, t("pp_unis_n", { n: p.n }) + " · " + p.ncity + " " + t("pp_stat_c")));
       var top = {}; p.unis.forEach(function (e) { top[e.u.city] = (top[e.u.city] || 0) + 1; });
@@ -860,7 +993,12 @@
       var a = el("a", null, t("pp_see_unis") + " →"); a.href = "#/program/" + p.slug + "/unis"; d.appendChild(a); return d;
     });
     rowOf("pp_adm_gen", function (p) { var d = el("div"); var x = lines((p.ov || {}).admission); d.appendChild(el("p", "pp-small", t("pp_adm_gen_note"))); if (x.length) d.appendChild(listBox(x)); return d; });
-    rowOf("pp_careers", function (p) { var c = lines((p.ov || {}).careers); if (!c.length && p.feat) c = pick(p.feat.k) || []; return ulOr(c); });
+    rowOf("pp_careers", function (p) {
+      var c = lines((p.ov || {}).careers); if (!c.length && p.feat) c = pick(p.feat.k) || [];
+      var jobs = CAREERS.filter(function (k) { return k.req.indexOf(p.name) > -1 || k.rel.indexOf(p.name) > -1; }).map(function (k) { return pick(k.job); });
+      var all = c.concat(jobs.filter(function (j) { return c.indexOf(j) < 0; })); if (!all.length) all = plist((PCATX[p.cat] || {}).j);
+      return ulOr(all);
+    });
     rowOf("pp_imp", function (p) { var l = pick((p.ov || {}).licence) || (p.feat && pick(p.feat.l)); return l ? el("p", "pp-small", l) : el("p", "pp-small", "—"); });
     tb.appendChild(bd); sc.appendChild(tb); w.appendChild(sc);
     var pb = el("button", "btn btn-gold", t("pp_price_btn")); pb.type = "button"; pb.onclick = function () { priceFor(null); }; w.appendChild(pb);
@@ -872,7 +1010,7 @@
   function parts() { var h = (location.hash || "").replace(/^#\/?/, "").split("?")[0]; return h.split("/"); }
   function rerender() {
     var pg = document.body.getAttribute("data-route");
-    if (pg === "programs") { shell(); readHash(); sync(); renderStats(); renderCareers(); renderList(); }
+    if (pg === "programs") { shell(); readHash(); sync(); renderStats(); renderCareers(); renderQuiz(); renderList(); }
     else if (pg === "program") { var x = parts(); renderDetail(decodeURIComponent(x[1] || ""), x[2]); }
     else if (pg === "pcompare") renderCompare();
     tray();
@@ -881,7 +1019,7 @@
   document.addEventListener("bb:route", function (e) {
     var pg = e.detail.page;
     if (pg !== "program" && pg !== "pcompare" && document.title !== TITLE0) { document.title = TITLE0; var md0 = document.querySelector('meta[name="description"]'); if (md0) md0.setAttribute("content", DESC0); }
-    if (pg === "programs") { shell(); readHash(); page = 1; sync(); renderStats(); renderCareers(); renderList(); }
+    if (pg === "programs") { shell(); readHash(); page = 1; sync(); renderStats(); renderCareers(); renderQuiz(); renderList(); }
     if (pg === "program") { var x = parts(), s = decodeURIComponent(x[1] || ""); if (s !== lastSlug || !$("#ppDetail").children.length) { renderDetail(s, x[2]); lastSlug = s; } else if (x[2]) jump(x[2] === "unis" ? "ppUnis" : x[2]); }
     else lastSlug = "";
     if (pg === "pcompare") renderCompare();
