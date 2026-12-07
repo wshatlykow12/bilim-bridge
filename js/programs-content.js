@@ -117,7 +117,7 @@
   window.BB_PIMG = {
     // full: kırpılmadan, fotoğrafın kendi oranıyla gösterilir (w/h)
     "Beslenme ve Diyetetik": { card: "assets/programs/beslenme-ve-diyetetik-card.webp?v=2", tall: "assets/programs/beslenme-ve-diyetetik.webp?v=2", full: true, w: 1672, h: 941 },
-    "Mimarlık": { card: "assets/programs/mimarlik-card.webp", tall: "assets/programs/mimarlik.webp", pos: "50% 62%" }
+    "Mimarlık": { card: "assets/programs/mimarlik-card.webp?v=2", tall: "assets/programs/mimarlik.webp?v=2", full: true, w: 1672, h: 941 }
   };
 
   // ---------- Standart öğrenim süreleri (YÖK — lisans 4 yıl, önlisans 2 yıl; aşağıdakiler hariç) ----------
