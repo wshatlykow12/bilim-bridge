@@ -563,7 +563,7 @@
     var c = CBY[p.cat] || CBY.other;
     var cov = el("div", "pp-cov"); var img = safeUrl((p.ov || {}).img), pim = (window.BB_PIMG || {})[p.name];
     if (!img && pim) img = pim.card;
-    if (img) { var im = el("img"); im.src = img; im.alt = nameOf(p); im.loading = "lazy"; im.decoding = "async"; im.width = 740; im.height = 370; if (pim && !safeUrl((p.ov || {}).img)) im.style.objectPosition = pim.pos; cov.appendChild(im); cov.classList.add("img"); }
+    if (img) { var im = el("img"); im.src = img; im.alt = nameOf(p); im.loading = "lazy"; im.decoding = "async"; im.width = 740; im.height = 370; if (pim && !safeUrl((p.ov || {}).img)) { if (pim.full) { cov.classList.add("full"); cov.style.aspectRatio = pim.w + " / " + pim.h; im.width = pim.w; im.height = pim.h; } else if (pim.pos) im.style.objectPosition = pim.pos; } cov.appendChild(im); cov.classList.add("img"); }
     else { var art = el("span", "pp-covart"); art.innerHTML = svg(c ? c.i : ""); cov.appendChild(art); }
     cov.appendChild(el("span", "pp-covcat", catName(p.cat)));
     cov.appendChild(favBtn(p.slug)); a.appendChild(cov);
@@ -705,7 +705,8 @@
     if (pimg && pimg.tall) {   // görseli olan programlarda: solda bilgiler, sağda fotoğraf
       var grid = el("div", "pp-dgrid"), left = el("div", "pp-dleft");
       [].slice.call(hw.children).forEach(function (c, i) { if (i > 0) left.appendChild(c); });
-      var fig = el("figure", "pp-dimg"), di = el("img"); di.src = pimg.tall; di.alt = nm; di.decoding = "async"; di.width = 580; di.height = 825;
+      var fig = el("figure", "pp-dimg" + (pimg.full ? " wide" : "")), di = el("img"); di.src = pimg.tall; di.alt = nm; di.decoding = "async"; di.width = pimg.w || 580; di.height = pimg.h || 825;
+      if (pimg.full) { fig.style.aspectRatio = pimg.w + " / " + pimg.h; grid.classList.add("wide"); }
       fig.appendChild(di); grid.appendChild(left); grid.appendChild(fig); hw.appendChild(grid); hd.classList.add("has-img");
     }
     hd.appendChild(hw); root.appendChild(hd);

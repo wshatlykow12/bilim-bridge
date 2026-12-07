@@ -115,7 +115,8 @@
   // ---------- Program görselleri (Bilim Bridge'in kendi görselleri; yazısız kırpılmış) ----------
   // card: kart kapağı (2:1), tall: program sayfası (dikey), pos: kartta odak noktası
   window.BB_PIMG = {
-    "Beslenme ve Diyetetik": { card: "assets/programs/beslenme-ve-diyetetik-card.webp", tall: "assets/programs/beslenme-ve-diyetetik.webp", pos: "50% 30%" },
+    // full: kırpılmadan, fotoğrafın kendi oranıyla gösterilir (w/h)
+    "Beslenme ve Diyetetik": { card: "assets/programs/beslenme-ve-diyetetik-card.webp?v=2", tall: "assets/programs/beslenme-ve-diyetetik.webp?v=2", full: true, w: 1672, h: 941 },
     "Mimarlık": { card: "assets/programs/mimarlik-card.webp", tall: "assets/programs/mimarlik.webp", pos: "50% 62%" }
   };
 

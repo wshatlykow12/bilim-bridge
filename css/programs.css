@@ -396,3 +396,9 @@ body.pp-fopen .fab{display:none}
 @media (max-width:900px){.pp-dgrid{grid-template-columns:1fr;gap:20px}.pp-dimg{order:-1;aspect-ratio:4/3}.pp-dimg img{object-position:50% 30%}}
 @media (max-width:640px){.pp-cov{height:110px}.pp-grid.list .pp-cov.img{width:96px}}
 @media (prefers-reduced-motion:reduce){.pp-cov.img img{transition:none}}
+/* kırpılmadan gösterilen görseller (fotoğrafın kendi oranı) */
+.pp-cov.full{height:auto}
+.pp-cov.full img{object-fit:contain}
+.pp-dgrid.wide{grid-template-columns:minmax(0,1fr) minmax(340px,46%)}
+.pp-dimg.wide img{object-fit:contain}
+@media (max-width:900px){.pp-dgrid.wide{grid-template-columns:1fr}.pp-dimg.wide{aspect-ratio:auto}}
