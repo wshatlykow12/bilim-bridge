@@ -112,6 +112,13 @@
   // YÖK'te iki ayrı yazımla geçen AYNI program → tek kart
   window.BB_PALIAS = { "Ayakkabı Tasarım ve Üretimi": "Ayakkabı Tasarımı ve Üretimi", "Tapu Kadastro": "Tapu ve Kadastro", "Sosyal Hizmetler": "Sosyal Hizmet" };
 
+  // ---------- Program görselleri (Bilim Bridge'in kendi görselleri; yazısız kırpılmış) ----------
+  // card: kart kapağı (2:1), tall: program sayfası (dikey), pos: kartta odak noktası
+  window.BB_PIMG = {
+    "Beslenme ve Diyetetik": { card: "assets/programs/beslenme-ve-diyetetik-card.webp", tall: "assets/programs/beslenme-ve-diyetetik.webp", pos: "50% 30%" },
+    "Mimarlık": { card: "assets/programs/mimarlik-card.webp", tall: "assets/programs/mimarlik.webp", pos: "50% 62%" }
+  };
+
   // ---------- Standart öğrenim süreleri (YÖK — lisans 4 yıl, önlisans 2 yıl; aşağıdakiler hariç) ----------
   window.BB_PDUR = { "Tıp": 6, "Diş Hekimliği": 5, "Eczacılık": 5, "Veteriner": 5 };
 

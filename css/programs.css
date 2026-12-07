@@ -384,3 +384,15 @@ body.pp-fopen .fab{display:none}
 .pp-cdots[hidden]{display:none}
 .pp-cdots i{width:7px;height:7px;border-radius:999px;background:#C9D8CF;transition:width .2s,background .2s}
 .pp-cdots i.on{width:22px;background:var(--g)}
+/* program görselleri */
+.pp-cov{height:128px}
+.pp-cov.img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.pp-card:hover .pp-cov.img img{transform:scale(1.04)}
+.pp-cov.img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,40,26,.55) 100%);pointer-events:none}
+.pp-cov.img .pp-covcat,.pp-cov.img .pp-fav{z-index:2}
+.pp-dgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+.pp-dimg{margin:0;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);aspect-ratio:580/825;background:var(--g-xdk)}
+.pp-dimg img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.pp-dgrid{grid-template-columns:1fr;gap:20px}.pp-dimg{order:-1;aspect-ratio:4/3}.pp-dimg img{object-position:50% 30%}}
+@media (max-width:640px){.pp-cov{height:110px}.pp-grid.list .pp-cov.img{width:96px}}
+@media (prefers-reduced-motion:reduce){.pp-cov.img img{transition:none}}

@@ -561,8 +561,9 @@
   function card(p, n) {
     var a = el("article", "pp-card c-" + p.cat); a.setAttribute("data-slug", p.slug);
     var c = CBY[p.cat] || CBY.other;
-    var cov = el("div", "pp-cov"); var img = safeUrl((p.ov || {}).img);
-    if (img) { var im = el("img"); im.src = img; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; cov.appendChild(im); cov.classList.add("img"); }
+    var cov = el("div", "pp-cov"); var img = safeUrl((p.ov || {}).img), pim = (window.BB_PIMG || {})[p.name];
+    if (!img && pim) img = pim.card;
+    if (img) { var im = el("img"); im.src = img; im.alt = nameOf(p); im.loading = "lazy"; im.decoding = "async"; im.width = 740; im.height = 370; if (pim && !safeUrl((p.ov || {}).img)) im.style.objectPosition = pim.pos; cov.appendChild(im); cov.classList.add("img"); }
     else { var art = el("span", "pp-covart"); art.innerHTML = svg(c ? c.i : ""); cov.appendChild(art); }
     cov.appendChild(el("span", "pp-covcat", catName(p.cat)));
     cov.appendChild(favBtn(p.slug)); a.appendChild(cov);
@@ -700,6 +701,13 @@
     var pb = el("button", "btn btn-gold", t("pp_price_btn")); pb.type = "button"; pb.onclick = function () { priceFor(p); }; acts.appendChild(pb);
     var fv = favBtn(p.slug); fv.classList.add("lg"); acts.appendChild(fv); acts.appendChild(cmpBtn(p.slug));
     hw.appendChild(acts); hw.appendChild(el("p", "pp-free", "✓ " + t("pp_free")));
+    var pimg = (window.BB_PIMG || {})[p.name];
+    if (pimg && pimg.tall) {   // görseli olan programlarda: solda bilgiler, sağda fotoğraf
+      var grid = el("div", "pp-dgrid"), left = el("div", "pp-dleft");
+      [].slice.call(hw.children).forEach(function (c, i) { if (i > 0) left.appendChild(c); });
+      var fig = el("figure", "pp-dimg"), di = el("img"); di.src = pimg.tall; di.alt = nm; di.decoding = "async"; di.width = 580; di.height = 825;
+      fig.appendChild(di); grid.appendChild(left); grid.appendChild(fig); hw.appendChild(grid); hd.classList.add("has-img");
+    }
     hd.appendChild(hw); root.appendChild(hd);
 
     var nav = el("nav", "pp-dnav"); nav.setAttribute("aria-label", nm); var nw = el("div", "wrap");
