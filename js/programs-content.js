@@ -126,7 +126,10 @@
     "İlk ve Acil Yardım": { card: "assets/programs/ilk-ve-acil-yardim-card.webp", tall: "assets/programs/ilk-ve-acil-yardim.webp", full: true, w: 1672, h: 941 },
     "Psikoloji": { card: "assets/programs/psikoloji-card.webp", tall: "assets/programs/psikoloji.webp", full: true, w: 1672, h: 941 },
     "İnşaat Mühendisliği": { card: "assets/programs/insaat-muhendisligi-card.webp", tall: "assets/programs/insaat-muhendisligi.webp", full: true, w: 1672, h: 941 },
-    "Makine Mühendisliği": { card: "assets/programs/makine-muhendisligi-card.webp", tall: "assets/programs/makine-muhendisligi.webp", full: true, w: 1672, h: 941 }
+    "Makine Mühendisliği": { card: "assets/programs/makine-muhendisligi-card.webp", tall: "assets/programs/makine-muhendisligi.webp", full: true, w: 1672, h: 941 },
+    "Diş Hekimliği": { card: "assets/programs/dis-hekimligi-card.webp", tall: "assets/programs/dis-hekimligi.webp", full: true, w: 1672, h: 941 },
+    "Ağız ve Diş Sağlığı": { card: "assets/programs/agiz-ve-dis-sagligi-card.webp", tall: "assets/programs/agiz-ve-dis-sagligi.webp", full: true, w: 1672, h: 941 },
+    "Diş Protez Teknolojisi": { card: "assets/programs/dis-protez-teknolojisi-card.webp", tall: "assets/programs/dis-protez-teknolojisi.webp", full: true, w: 1672, h: 941 }
   };
 
   // ---------- Standart öğrenim süreleri (YÖK — lisans 4 yıl, önlisans 2 yıl; aşağıdakiler hariç) ----------
