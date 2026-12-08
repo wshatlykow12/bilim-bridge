@@ -254,7 +254,27 @@
     "Uçak Mühendisliği": { card: "assets/programs/ucak-muhendisligi-card.webp", tall: "assets/programs/ucak-muhendisligi.webp", full: true, w: 1376, h: 768 },
     "Yapay Zeka Mühendisliği": { card: "assets/programs/yapay-zeka-card.webp", tall: "assets/programs/yapay-zeka.webp", full: true, w: 1376, h: 768 },
     "Elektronik Teknolojisi": { card: "assets/programs/elektronik-teknolojisi-card.webp", tall: "assets/programs/elektronik-teknolojisi.webp", full: true, w: 1376, h: 768 },
-    "Sanat Tarihi": { card: "assets/programs/sanat-tarihi-card.webp", tall: "assets/programs/sanat-tarihi.webp", full: true, w: 1376, h: 768 }
+    "Sanat Tarihi": { card: "assets/programs/sanat-tarihi-card.webp", tall: "assets/programs/sanat-tarihi.webp", full: true, w: 1376, h: 768 },
+    "İşletme Yönetimi": { card: "assets/programs/isletme-yonetimi-card.webp", tall: "assets/programs/isletme-yonetimi.webp", full: true, w: 1376, h: 768 },
+    "Sosyal Güvenlik": { card: "assets/programs/sosyal-guvenlik-card.webp", tall: "assets/programs/sosyal-guvenlik.webp", full: true, w: 1376, h: 768 },
+    "Tıbbi ve Aromatik Bitkiler": { card: "assets/programs/tibbi-ve-aromatik-bitkiler-card.webp", tall: "assets/programs/tibbi-ve-aromatik-bitkiler.webp", full: true, w: 1376, h: 768 },
+    "Çağrı Merkezi Hizmetleri": { card: "assets/programs/cagri-merkezi-hizmetleri-card.webp", tall: "assets/programs/cagri-merkezi-hizmetleri.webp", full: true, w: 1376, h: 768 },
+    "Tekstil Teknolojisi": { card: "assets/programs/tekstil-teknolojisi-card.webp", tall: "assets/programs/tekstil-teknolojisi.webp", full: true, w: 1376, h: 768 },
+    "Çalışma Ekonomisi ve Endüstri İlişkileri": { card: "assets/programs/calisma-ekonomisi-ve-endustri-iliskileri-card.webp", tall: "assets/programs/calisma-ekonomisi-ve-endustri-iliskileri.webp", full: true, w: 1376, h: 768 },
+    "Geleneksel El Sanatları": { card: "assets/programs/geleneksel-el-sanatlari-card.webp", tall: "assets/programs/geleneksel-el-sanatlari.webp", full: true, w: 1376, h: 768 },
+    "Çevre Mühendisliği": { card: "assets/programs/cevre-muhendisligi-card.webp", tall: "assets/programs/cevre-muhendisligi.webp", full: true, w: 1376, h: 768 },
+    "Evde Hasta Bakımı": { card: "assets/programs/evde-hasta-bakimi-card.webp", tall: "assets/programs/evde-hasta-bakimi.webp", full: true, w: 1376, h: 768 },
+    "Ormancılık ve Orman Ürünleri": { card: "assets/programs/ormancilik-ve-orman-urunleri-card.webp", tall: "assets/programs/ormancilik-ve-orman-urunleri.webp", full: true, w: 1376, h: 768 },
+    "Turizm ve Seyahat Hizmetleri": { card: "assets/programs/turizm-ve-seyahat-hizmetleri-card.webp", tall: "assets/programs/turizm-ve-seyahat-hizmetleri.webp", full: true, w: 1376, h: 768 },
+    "Elektronörofizyoloji": { card: "assets/programs/elektronorofizyoloji-card.webp", tall: "assets/programs/elektronorofizyoloji.webp", full: true, w: 1376, h: 768 },
+    "İklimlendirme ve Soğutma Teknolojisi": { card: "assets/programs/iklimlendirme-ve-sogutma-teknolojisi-card.webp", tall: "assets/programs/iklimlendirme-ve-sogutma-teknolojisi.webp", full: true, w: 1376, h: 768 },
+    "Kontrol ve Otomasyon Teknolojisi": { card: "assets/programs/kontrol-ve-otomasyon-teknolojisi-card.webp", tall: "assets/programs/kontrol-ve-otomasyon-teknolojisi.webp", full: true, w: 1376, h: 768 },
+    "Dil ve Konuşma Terapisi": { card: "assets/programs/dil-ve-konusma-terapisi-card.webp", tall: "assets/programs/dil-ve-konusma-terapisi.webp", full: true, w: 1376, h: 768 },
+    "Doğalgaz ve Tesisatı Teknolojisi": { card: "assets/programs/dogalgaz-ve-tesisati-teknolojisi-card.webp", tall: "assets/programs/dogalgaz-ve-tesisati-teknolojisi.webp", full: true, w: 1376, h: 768 },
+    "Giyim Üretim Teknolojisi": { card: "assets/programs/giyim-uretim-teknolojisi-card.webp", tall: "assets/programs/giyim-uretim-teknolojisi.webp", full: true, w: 1376, h: 768 },
+    "İslami İlimler": { card: "assets/programs/islami-ilimler-card.webp", tall: "assets/programs/islami-ilimler.webp", full: true, w: 1376, h: 768 },
+    "Radyoterapi": { card: "assets/programs/radyoterapi-card.webp", tall: "assets/programs/radyoterapi.webp", full: true, w: 1376, h: 768 },
+    "Yapı Denetimi": { card: "assets/programs/yapi-denetimi-card.webp", tall: "assets/programs/yapi-denetimi.webp", full: true, w: 1376, h: 768 },
   };
 
   // ---------- Standart öğrenim süreleri (YÖK — lisans 4 yıl, önlisans 2 yıl; aşağıdakiler hariç) ----------
