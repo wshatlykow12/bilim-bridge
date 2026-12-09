@@ -9,7 +9,7 @@
   "use strict";
   var U = window.BB_UNIVERSITIES || [], PN = window.BB_PROG_NAMES || [];
   var CATS0 = window.BB_PCATS || [], RULES = window.BB_PCAT_RULES || [], FIX = window.BB_PCAT_FIX || {}, ALIAS = window.BB_PALIAS || {};
-  var FEAT = window.BB_PFEAT || {}, PDUR = window.BB_PDUR || {};
+  var FEAT = window.BB_PFEAT || {}, INFO = window.BB_PINFO || {}, PDUR = window.BB_PDUR || {};
   var CAREERS = window.BB_PCAREERS || [], PADM = window.BB_PADM || { adm: [], docs: [] };
   var PCATX = window.BB_PCATX || {}, QUIZ = window.BB_PQUIZ || { interest: [] };
   var FULL_LANGS = ["tr", "tk", "ru", "en", "ar"];   // program bölümü bu dillerde tam çevrili
@@ -124,14 +124,14 @@
     Object.keys(map).forEach(function (s) {
       var p = map[s], o = OV[s] || {};
       if (o.hidden) return;
-      p.ov = o; p.feat = FEAT[p.name] || null;
+      p.ov = o; p.feat = FEAT[p.name] || INFO[p.name] || null;
       p.cat = (o.cat && CBY[o.cat]) ? o.cat : classify(p.name);
       if (!CBY[p.cat]) p.cat = "other";
       p.durs = {}; for (var l in p.lv) { var d = durOf(p.name, l); if (d) p.durs[d] = 1; }
       if (Number(o.dur) > 0 && Number(o.dur) < 13) { p.durs = {}; p.durs[Number(o.dur)] = 1; }
       p.n = p.unis.length; p.ncity = Object.keys(p.cities).length;
       p.sch = o.schOk === true ? "yes" : o.schOk === false ? "unv" : (p.unis.some(function (e) { return (e.u.features || []).indexOf("scholarship") > -1; }) ? "yes" : "unv");
-      p.featured = o.featured != null ? !!o.featured : !!p.feat;
+      p.featured = o.featured != null ? !!o.featured : !!FEAT[p.name];
       p.key = norm(p.name);
       P.push(p); BY[s] = p;
     });
